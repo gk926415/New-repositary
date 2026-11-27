@@ -1,0 +1,9 @@
+body{
+    margin: 10;
+}
+
+title{
+    color: red;
+    text-align: center;
+    background: skyblue;
+}

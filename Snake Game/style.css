@@ -1,0 +1,17 @@
+*, *::before, *::after {box-sizing: box-border;}
+
+body {
+ margin: 0;
+ display: flex;
+ justy-content: center;
+ align-items: center;
+ min-height: 100vh;
+ background: #1a1a2e;
+}
+
+canvas { 
+display: block;
+/* pixel-perfect scaling —— no blurry edges */
+image-rendering: pixelated;
+image-rendering: crisp edges;
+}

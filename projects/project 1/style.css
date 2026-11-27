@@ -1,0 +1,23 @@
+.card {
+  width: 150px;
+  height: 150px;
+  background-color: red;
+  border: 1px dashed black;
+  border-radius: 100px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.16);
+  margin-left: 200px;
+  margin-top: 300px;
+  animation: unlimited 2s linear infinite;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+}
+
+@keyframes unlimited {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

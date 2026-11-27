@@ -1,0 +1,22 @@
+/* Universal Selectors*/
+
+*{
+    color: salmon;
+}
+
+/* Element or type selectors */
+
+span{
+    background-color: black;
+}
+
+/* class Selector */
+
+.para{
+    color: green;
+}
+
+/* id Selector */
+#text{
+    color: red;
+}
