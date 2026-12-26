@@ -1,0 +1,15 @@
+JavaScript Error Handling:-  Error handling prevent us to manage runtime errors.
+
+By using:-
+        Try
+        Catch
+        finally
+
+Syntax:- try{
+    // risky code
+    } catch (err){
+       console.log(err. message);
+    } finally {
+        console.log("Always run");
+    }
+    

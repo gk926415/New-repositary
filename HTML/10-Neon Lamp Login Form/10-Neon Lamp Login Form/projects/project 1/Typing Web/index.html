@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Speed Test (English & Hindi)</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,'Noto Sans Devanagari',Mangal,sans-serif}
+body{background:#f4f6f9;margin:0;padding:12px;display:flex;justify-content:center}
+.box{width:100%;max-width:820px;background:#fff;padding:18px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+h1{margin:0 0 12px;text-align:center;font-size:22px;color:#222}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sub{background:#f8fafc;border:1px solid #e2e8f0;padding:8px 12px;border-radius:8px;font-size:14px}
+select,button{padding:7px 11px;font-size:14px;border-radius:6px;border:1px solid #ccc}
+button{background:#2563eb;color:#fff;border:none;cursor:pointer}
+.sec{background:#4b5563}.off{background:#dc2626}.on{background:#16a34a}
+.stats{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-around;background:#eff6ff;border:1px solid #bfdbfe;padding:8px;border-radius:8px;margin-bottom:12px;font-weight:bold;color:#1e3a8a;font-size:15px}
+.err{color:#dc2626}
+.custom{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px;margin-bottom:12px}
+.custom textarea{margin:6px 0;font-size:14px;height:65px}
+.display{position:relative;background:#f9fafb;border:2px solid #cbd5e1;padding:14px;border-radius:8px;font-size:20px;line-height:1.9;margin-bottom:12px;height:160px;overflow-y:auto;word-wrap:break-word;overflow-wrap:anywhere;scroll-behavior:smooth;color:#111}
+.word{display:inline-block;margin-right:7px;padding:1px 4px;border-radius:4px;max-width:100%}
+.word.active{background:#fef08a;outline:2px solid #eab308}
+.correct{color:#16a34a}.wrong{color:#dc2626;background:#fee2e2}
+textarea{width:100%;font-size:18px;padding:10px;border-radius:8px;border:1px solid #cbd5e1;resize:none}
+.result{margin-top:14px;padding:14px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0}
+.result p{margin:6px 0;font-size:16px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Typing Speed Test (English & Hindi)</h1>
+  <div class="row">
+    <div>
+      <label for="langSel">Language:</label>
+      <select id="langSel">
+        <option value="en">English</option>
+        <option value="hi" selected>Hindi (हिंदी)</option>
+      </select>
+      <label for="dur">Timer:</label>
+      <select id="dur">
+        <option value="1" selected>1 Min</option><option value="2">2 Min</option>
+        <option value="3">3 Min</option><option value="4">4 Min</option>
+        <option value="5">5 Min</option><option value="6">6 Min</option>
+        <option value="7">7 Min</option><option value="8">8 Min</option>
+        <option value="9">9 Min</option><option value="10">10 Min</option>
+      </select>
+    </div>
+    <div>
+      <button type="button" id="nextBtn" class="sec">Next Para</button>
+      <button type="button" id="custToggle" class="sec">Custom Text</button>
+      <button type="button" id="restBtn">Restart</button>
+    </div>
+  </div>
+  <div class="row sub">
+    <div>
+      <label for="fSlider"><b>Font Size:</b></label>
+      <input type="range" id="fSlider" min="14" max="32" value="20">
+      <span id="fVal">20px</span>
+    </div>
+    <button type="button" id="bsBtn" class="off">Backspace: OFF</button>
+  </div>
+  <div class="stats">
+    <div>Time: <span id="time">01:00</span></div>
+    <div>Gross WPM: <span id="lGross">0</span></div>
+    <div>Net WPM: <span id="lWpm">0</span></div>
+    <div>Errors: <span id="lErr" class="err">0</span></div>
+    <div>Accuracy: <span id="lAcc">100%</span></div>
+  </div>
+  <div id="custBox" class="custom hidden">
+    <b>Apna English ya Hindi Paragraph Yahan Paste Karein:</b>
+    <textarea id="custIn" placeholder="यहाँ हिंदी या अंग्रेज़ी पैराग्राफ पेस्ट करें..."></textarea>
+    <button type="button" id="custApply">Set Paragraph</button>
+  </div>
+  <div id="disp" class="display"></div>
+  <textarea id="inBox" placeholder="यहाँ टाइप करना शुरू करें..." rows="3"></textarea>
+  <div id="resBox" class="result hidden">
+    <h2>Final Test Result</h2>
+    <p><b>Gross Speed (WPM):</b> <span id="fGross">0</span></p>
+    <p><b>Net Speed (WPM):</b> <span id="fWpm">0</span></p>
+    <p><b>Total Errors:</b> <span id="fErr">0</span></p>
+    <p><b>Accuracy:</b> <span id="fAcc">0%</span></p>
+  </div>
+</div>
+<script>
+const data = {
+  hi: [
+    "सफलता पाने के लिए निरंतर अभ्यास और धैर्य सबसे आवश्यक गुण हैं। प्रतिदिन कुछ समय निकालकर सही तरीके से टाइपिंग करने से गति और सटीकता दोनों में सुधार होता है।",
+    "भारत एक विशाल और विविधताओं से भरा देश है जहाँ अनेक भाषाएँ और संस्कृतियाँ एक साथ फलती-फूलती हैं। शिक्षा और तकनीक के विकास से आज हर क्षेत्र में नए अवसर खुल रहे हैं।",
+    "सरकारी परीक्षाओं में हिंदी टाइपिंग की परीक्षा पास करने के लिए बिना कीबोर्ड देखे अभ्यास करना बहुत जरूरी है। शुरू में गति के बजाय शब्दों को शुद्ध लिखने पर ध्यान देना चाहिए।",
+    "समय का सही सदुपयोग करने वाले व्यक्ति जीवन में हमेशा आगे बढ़ते हैं। अनुशासन और कड़ी मेहनत से किसी भी कठिन लक्ष्य को आसानी से प्राप्त किया जा सकता है।"
+  ],
+  en: [
+    "Practice makes a man perfect when you stay consistent every single day. Typing fast with high accuracy takes focus, relaxed fingers, and steady rhythm.",
+    "Technology changes rapidly and learning new skills opens many doors. Keep building small projects to understand how web pages work in real time.",
+    "A good keyboard habit helps you write emails, code, and notes much faster. Always watch the target text carefully instead of looking down at the keys.",
+    "Success comes to those who work patiently on their weaknesses. Start slow, avoid rushing, and your speed will naturally grow week by week."
+  ]
+};
+const $ = id => document.getElementById(id);
+const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("hi", { granularity: "grapheme" }) : null;
+const splitChars = str => seg ? Array.from(seg.segment(str), s => s.segment) : Array.from(str);
+
+let lang = "hi", pIdx = 0, activeText = data.hi[0], words = [], totalSec = 60, remSec = 60;
+let timer = null, running = false, finished = false, bsAllowed = false;
+let errors = 0, correct = 0, typed = 0, totalKeystrokes = 0, lastVal = "";
+
+function fmt(s) {
+  return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+}
+function render(txt) {
+  words = txt.trim().replace(/\s+/g," ").split(" ");
+  $("disp").innerHTML = "";
+  $("disp").scrollTop = 0;
+  words.forEach((w, i) => {
+    const ws = document.createElement("span");
+    ws.className = i === 0 ? "word active" : "word";
+    splitChars(w).forEach(c => {
+      const cs = document.createElement("span");
+      cs.textContent = c;
+      ws.appendChild(cs);
+    });
+    $("disp").appendChild(ws);
+  });
+}
+function calc() {
+  const mins = Math.max((totalSec - remSec) / 60, 1 / 60);
+  const grossWpm = totalKeystrokes > 0 ? Math.round((totalKeystrokes / 5) / mins) : 0;
+  const netWpm = typed > 0 ? Math.round((correct / 5) / mins) : 0;
+  const acc = typed > 0 ? Math.max(0, Math.round(((typed - errors) / typed) * 100)) : 100;
+  $("lGross").textContent = grossWpm;
+  $("lWpm").textContent = netWpm;
+  $("lErr").textContent = errors;
+  $("lAcc").textContent = acc + "%";
+  return { grossWpm, netWpm, acc };
+}
+function reset() {
+  clearInterval(timer);
+  running = finished = false;
+  errors = correct = typed = totalKeystrokes = 0;
+  lastVal = "";
+  totalSec = parseInt($("dur").value, 10) * 60;
+  remSec = totalSec;
+  $("time").textContent = fmt(remSec);
+  $("lGross").textContent = "0";
+  $("lWpm").textContent = "0";
+  $("lErr").textContent = "0";
+  $("lAcc").textContent = "100%";
+  $("inBox").value = "";
+  $("inBox").disabled = false;
+  $("inBox").placeholder = lang === "hi" ? "यहाँ हिंदी में टाइप करना शुरू करें..." : "Start typing here...";
+  $("resBox").classList.add("hidden");
+  render(activeText);
+}
+function finish() {
+  if (finished) return;
+  finished = true;
+  clearInterval(timer);
+  running = false;
+  $("inBox").disabled = true;
+  const r = calc();
+  $("fGross").textContent = r.grossWpm;
+  $("fWpm").textContent = r.netWpm;
+  $("fErr").textContent = errors;
+  $("fAcc").textContent = r.acc + "%";
+  $("resBox").classList.remove("hidden");
+}
+function start() {
+  if (running || finished) return;
+  running = true;
+  timer = setInterval(() => {
+    remSec--;
+    $("time").textContent = fmt(remSec);
+    calc();
+    if (remSec <= 0) finish();
+  }, 1000);
+}
+function update() {
+  const wSpans = $("disp").querySelectorAll(".word");
+  const val = $("inBox").value;
+  const tWords = val.split(" ");
+  const actIdx = Math.min(tWords.length - 1, wSpans.length - 1);
+  let errCnt = 0;
+  wSpans.forEach((ws, i) => {
+    const act = i === actIdx;
+    ws.classList.toggle("active", act);
+    if (act) $("disp").scrollTop = Math.max(0, ws.offsetTop - $("disp").clientHeight / 2 + ws.offsetHeight / 2);
+    const cSpans = ws.querySelectorAll("span");
+    const cwArr = splitChars(tWords[i] || "");
+    cSpans.forEach((cs, ci) => {
+      cs.className = "";
+      if (i < tWords.length && ci < cwArr.length) {
+        if (cwArr[ci] === cs.textContent) cs.classList.add("correct");
+        else { cs.classList.add("wrong"); errCnt++; }
+      }
+    });
+  });
+  errors = errCnt;
+  totalKeystrokes = splitChars(val).length;
+  typed = splitChars(val.replace(/\s+/g, "")).length;
+  correct = Math.max(0, typed - errors);
+  calc();
+  const lastI = words.length - 1;
+  const lastTargetLen = splitChars(words[lastI]).length;
+  const lastTypedLen = splitChars(tWords[lastI] || "").length;
+  if (tWords.length > words.length || (tWords.length === words.length && lastTypedLen >= lastTargetLen)) {
+    finish();
+  }
+}
+$("langSel").onchange = e => {
+  lang = e.target.value;
+  pIdx = 0;
+  activeText = data[lang][0];
+  reset();
+};
+$("fSlider").oninput = e => {
+  $("disp").style.fontSize = e.target.value + "px";
+  $("fVal").textContent = e.target.value + "px";
+};
+$("bsBtn").onclick = () => {
+bsAllowed = !bsAllowed;
+$("bsBtn").textContent = bsAllowed ? "Backspace: ON" : "Backspace: OFF";
+$("bsBtn").className = bsAllowed ? "on" : "off";
+$("inBox").focus();
+};
+$("inBox").onkeydown = e => {
+if (!bsAllowed && (e.key === "Backspace" || e.key === "Delete")) e.preventDefault();
+};
+$("inBox").oninput = () => {
+if (!bsAllowed && $("inBox").value.length < lastVal.length) {
+$("inBox").value = lastVal;
+return;
+}
+lastVal = $("inBox").value;
+if (!running && $("inBox").value.trim().length > 0) start();
+update();
+};
+$("dur").onchange = reset;
+$("nextBtn").onclick = () => { pIdx = (pIdx + 1) % data[lang].length; activeText = data[lang][pIdx]; reset(); };
+$("custToggle").onclick = () => $("custBox").classList.toggle("hidden");
+$("custApply").onclick = () => {
+const t = $("custIn").value.trim();
+if (!t) return alert("Pehle box me paragraph paste karein.");
+activeText = t;
+$("custBox").classList.add("hidden");
+reset();
+};
+$("restBtn").onclick = reset;
+reset();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Speed Test</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f4f6f9;margin:0;padding:12px;display:flex;justify-content:center}
+.box{width:100%;max-width:820px;background:#fff;padding:18px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+h1{margin:0 0 12px;text-align:center;font-size:22px;color:#222}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sub{background:#f8fafc;border:1px solid #e2e8f0;padding:8px 12px;border-radius:8px;font-size:14px}
+select,button{padding:7px 11px;font-size:14px;border-radius:6px;border:1px solid #ccc}
+button{background:#2563eb;color:#fff;border:none;cursor:pointer}
+.sec{background:#4b5563}.off{background:#dc2626}.on{background:#16a34a}
+.stats{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-around;background:#eff6ff;border:1px solid #bfdbfe;padding:8px;border-radius:8px;margin-bottom:12px;font-weight:bold;color:#1e3a8a}
+.err{color:#dc2626}
+.custom{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px;margin-bottom:12px}
+.custom textarea{margin:6px 0;font-size:14px;height:65px}
+.display{position:relative;background:#f9fafb;border:2px solid #cbd5e1;padding:14px;border-radius:8px;font-size:19px;line-height:1.8;margin-bottom:12px;height:155px;overflow-y:auto;word-wrap:break-word;overflow-wrap:anywhere;scroll-behavior:smooth;color:#111}
+.word{display:inline-block;margin-right:6px;padding:1px 4px;border-radius:4px;max-width:100%}
+.word.active{background:#fef08a;outline:2px solid #eab308}
+.correct{color:#16a34a;background:#dcfce7}.wrong{color:#dc2626;background:#fee2e2}
+textarea{width:100%;font-size:17px;padding:10px;border-radius:8px;border:1px solid #cbd5e1;resize:none}
+.result{margin-top:14px;padding:14px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Typing Speed Test</h1>
+  <div class="row">
+    <div>
+      <label for="dur">Timer:</label>
+      <select id="dur">
+        <option value="1" selected>1 Min</option><option value="2">2 Min</option>
+        <option value="3">3 Min</option><option value="4">4 Min</option>
+        <option value="5">5 Min</option><option value="6">6 Min</option>
+        <option value="7">7 Min</option><option value="8">8 Min</option>
+        <option value="9">9 Min</option><option value="10">10 Min</option>
+      </select>
+    </div>
+    <div>
+      <button type="button" id="nextBtn" class="sec">Next Para</button>
+      <button type="button" id="custToggle" class="sec">Custom Text</button>
+      <button type="button" id="restBtn">Restart</button>
+    </div>
+  </div>
+  <div class="row sub">
+    <div>
+      <label for="fSlider"><b>Font Size:</b></label>
+      <input type="range" id="fSlider" min="14" max="30" value="19">
+      <span id="fVal">19px</span>
+    </div>
+    <button type="button" id="bsBtn" class="off">Backspace: OFF</button>
+  </div>
+  <div class="stats">
+    <div>Time: <span id="time">01:00</span></div>
+    <div>WPM: <span id="lWpm">0</span></div>
+    <div>Errors: <span id="lErr" class="err">0</span></div>
+    <div>Accuracy: <span id="lAcc">100%</span></div>
+  </div>
+  <div id="custBox" class="custom hidden">
+    <b>Apna Paragraph Yahan Paste Karein:</b>
+  <textarea id="custIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Yahan type karna shuru karein..." rows="3"></textarea>
+
+    <button type="button" id="custApply">Set Paragraph</button>
+  </div>
+  <div id="disp" class="display"></div>
+  <textarea id="inBox" placeholder="Yahan type karna shuru karein..." rows="3"></textarea>
+  <div id="resBox" class="result hidden">
+    <h2>Final Test Result</h2>
+    <p><b>Typing Speed (WPM):</b> <span id="fWpm">0</span></p>
+    <p><b>Total Errors:</b> <span id="fErr">0</span></p>
+    <p><b>Accuracy:</b> <span id="fAcc">0%</span></p>
+  </div>
+</div>
+<script>
+const paras = [
+  "Practice makes a man perfect when you stay consistent every single day. Typing fast with high accuracy takes focus, relaxed fingers, and steady rhythm.",
+  "Technology changes rapidly and learning new skills opens many doors. Keep building small projects to understand how web pages work in real time.",
+  "A good keyboard habit helps you write emails, code, and notes much faster. Always watch the target text carefully instead of looking down at the keys.",
+  "Success comes to those who work patiently on their weaknesses. Start slow, avoid rushing, and your speed will naturally grow week by week.",
+  "Despite substantial evidence for multiple glaciations in Britain and Scandinavia during the Quaternary, the interaction between these ice masses in eastern England and in the North Sea remains unclear. There is extensive evidence of large Scandinavian and British ice sheets in the North Sea during each of the main glacial stages (Ehlers et al. 1984; Sejrup et al. 2005; Davies et al. 2011). Coalescence of the British-Irish Ice Sheet (BIIS) and Fennoscandian Ice Sheet (FIS) have been suggested during MIS 12, MIS 6 and the Devensian (MIS 5d-2) (Catt and Penny 1966; Catt and Digby 1988; Bowen 1999; Carr et al. 2006; Catt 2007; Davies et al. 2009; 2012), with Scandinavian ice reaching the coast of eastern England during MIS 6 and MIS 12. However, recent research in north Norfolk has challenged this argument, suggesting that the North Sea Drift tills, which were traditionally thought to comprise Scandinavian and Scottish tills, have purely a Scottish provenance, and may in fact be older than MIS 12 (Lee et al. 2002; 2004; 2012).Bowen, D.Q., 1999. On the correlation and classification of Quaternary deposits and land-sea correlations, A Revised Correlation of Quaternary Deposits in the British Isles. Geological Society Special Report, Special Report 23. Geological Society of London, London, pp. 1-10. Carr, S.J., Holmes, R., van der Meer, J.J.M. and Rose, J., 2006. The Last Glacial Maximum in the North Sea: Micromorphological evidence of extensive glaciation. Journal of"
+];
+const $ = id => document.getElementById(id);
+let pIdx = 0, activeText = paras[0], words = [], totalSec = 60, remSec = 60;
+let timer = null, running = false, finished = false, bsAllowed = false;
+let errors = 0, correct = 0, typed = 0, lastVal = "";
+
+function fmt(s) {
+  return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+}
+function render(txt) {
+  words = txt.trim().replace(/\s+/g," ").split(" ");
+  $("disp").innerHTML = "";
+  $("disp").scrollTop = 0;
+  words.forEach((w, i) => {
+    const ws = document.createElement("span");
+    ws.className = i === 0 ? "word active" : "word";
+    ws.textContent = w;
+    $("disp").appendChild(ws);
+  });
+}
+function calc() {
+  const mins = Math.max((totalSec - remSec) / 60, 1 / 60);
+  const wpm = typed > 0 ? Math.round((correct / 5) / mins) : 0;
+  const acc = typed > 0 ? Math.max(0, Math.round(((typed - errors) / typed) * 100)) : 100;
+  $("lWpm").textContent = wpm;
+  $("lErr").textContent = errors;
+  $("lAcc").textContent = acc + "%";
+  return { wpm, acc };
+}
+function reset() {
+  clearInterval(timer);
+  running = finished = false;
+  errors = correct = typed = 0;
+  lastVal = "";
+  totalSec = parseInt($("dur").value, 10) * 60;
+  remSec = totalSec;
+  $("time").textContent = fmt(remSec);
+  $("lWpm").textContent = "0";
+  $("lErr").textContent = "0";
+  $("lAcc").textContent = "100%";
+  $("inBox").value = "";
+  $("inBox").disabled = false;
+  $("resBox").classList.add("hidden");
+  render(activeText);
+}
+function finish() {
+  if (finished) return;
+  finished = true;
+  clearInterval(timer);
+  running = false;
+  $("inBox").disabled = true;
+  const r = calc();
+  $("fWpm").textContent = r.wpm;
+  $("fErr").textContent = errors;
+  $("fAcc").textContent = r.acc + "%";
+  $("resBox").classList.remove("hidden");
+}
+function start() {
+  if (running || finished) return;
+  running = true;
+  timer = setInterval(() => {
+    remSec--;
+    $("time").textContent = fmt(remSec);
+    calc();
+    if (remSec <= 0) finish();
+  }, 1000);
+}
+function update() {
+  const wSpans = $("disp").querySelectorAll(".word");
+  const val = $("inBox").value;
+  const tWords = val.split(" ");
+  const actIdx = Math.min(tWords.length - 1, wSpans.length - 1);
+  let errCnt = 0;
+  let corrChars = 0;
+  let totalCheckedChars = 0;
+
+  wSpans.forEach((ws, i) => {
+    const act = i === actIdx;
+    ws.classList.toggle("active", act);
+    ws.classList.remove("correct", "wrong");
+
+    if (act) {
+      $("disp").scrollTop = Math.max(0, ws.offsetTop - $("disp").clientHeight / 2 + ws.offsetHeight / 2);
+    }
+
+    // Sirf un words ko check karein jinke baad space aa chuka hai (i < tWords.length - 1)
+    if (i < tWords.length - 1) {
+      const typedWord = tWords[i];
+      const targetWord = words[i];
+      totalCheckedChars += targetWord.length;
+
+      if (typedWord === targetWord) {
+        ws.classList.add("correct");
+        corrChars += targetWord.length;
+      } else {
+        ws.classList.add("wrong");
+        const maxLen = Math.max(typedWord.length, targetWord.length);
+        for (let ci = 0; ci < maxLen; ci++) {
+          if (typedWord[ci] !== targetWord[ci]) errCnt++;
+        }
+      }
+    }
+  });
+
+  errors = errCnt;
+  typed = totalCheckedChars;
+  correct = corrChars;
+  calc();
+
+  if (tWords.length > words.length) {
+    finish();
+  }
+}
+$("fSlider").oninput = e => {
+  $("disp").style.fontSize = e.target.value + "px";
+  $("fVal").textContent = e.target.value + "px";
+};
+$("bsBtn").onclick = () => {
+  bsAllowed = !bsAllowed;
+  $("bsBtn").textContent = bsAllowed ? "Backspace: ON" : "Backspace: OFF";
+  $("bsBtn").className = bsAllowed ? "on" : "off";
+  $("inBox").focus();
+};
+$("inBox").onkeydown = e => {
+  if (!bsAllowed && (e.key === "Backspace" || e.key === "Delete")) e.preventDefault();
+};
+$("inBox").oninput = () => {
+if (!bsAllowed && $("inBox").value.length < lastVal.length) {
+$("inBox").value = lastVal;
+return;
+}
+lastVal = $("inBox").value;
+if (!running && $("inBox").value.trim().length > 0) start();
+update();
+};
+$("dur").onchange = reset;
+$("nextBtn").onclick = () => { pIdx = (pIdx + 1) % paras.length; activeText = paras[pIdx]; reset(); };
+$("custToggle").onclick = () => $("custBox").classList.toggle("hidden");
+$("custApply").onclick = () => {
+const t = $("custIn").value.trim();
+if (!t) return alert("Pehle box me paragraph paste karein.");
+activeText = t;
+$("custBox").classList.add("hidden");
+reset();
+};
+$("restBtn").onclick = reset;
+reset();
+</script>
+</body>
+</html>

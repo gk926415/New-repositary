@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Typing Test</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Typing Speed Test</h1>
+    <p class="subtitle">300 सेकंड में दिया गया टेक्स्ट टाइप करें — अंत में आपका रिजल्ट दिखेगा।</p>
+
+    <div class="top-bar">
+      <div>Time Left: <strong id="timer">300</strong>s</div>
+      <div>Mistakes: <strong id="mistakes">0</strong></div>
+    </div>
+
+    <div id="text-display"></div>
+<input type="text" id="text-input" placeholder="Yahan type karein..." autofocus>
+
+    <div id="quote-box" class="quote-box"></div>
+
+    <textarea
+      id="input-box"
+      placeholder="यहाँ टाइप करना शुरू करें..."
+      rows="4"
+      autofocus
+    ></textarea>
+
+    <div class="controls">
+      <button id="restart-btn" type="button">Restart Test</button>
+    </div>
+
+    <!-- टेस्ट खत्म होने के बाद दिखने वाला रिजल्ट कार्ड -->
+    <div id="result-card" class="result-card hidden">
+      <h2>आपका टेस्ट रिजल्ट</h2>
+      <div class="result-grid">
+        <div class="stat">
+          <span>Speed (WPM)</span>
+          <strong id="final-wpm">0</strong>
+        </div>
+        <div class="stat">
+          <span>Accuracy</span>
+          <strong id="final-accuracy">0%</strong>
+        </div>
+        <div class="stat">
+          <span>Total Mistakes</span>
+          <strong id="final-mistakes">0</strong>
+        </div>
+      </div>
+      <button id="try-again-btn" type="button">Try Again</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

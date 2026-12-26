@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login, Register, OTP Reset & Admin Panel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b, #312e81);
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .circle {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      z-index: 0;
+    }
+    .circle-1 {
+      width: 260px;
+      height: 260px;
+      background: #6366f1;
+      top: 5%;
+      left: 12%;
+    }
+    .circle-2 {
+      width: 290px;
+      height: 290px;
+      background: #ec4899;
+      bottom: 5%;
+      right: 12%;
+    }
+
+    .auth-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 450px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      color: #fff;
+      padding: 26px 26px 30px;
+      overflow: hidden;
+      transition: max-width 0.35s ease;
+    }
+
+    /* Admin Panel खुलने पर कार्ड चौड़ा हो जाएगा */
+    .auth-container.wide-mode {
+      max-width: 780px;
+    }
+
+    /* टॉप बार (Admin Button) */
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .admin-toggle-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .admin-toggle-btn:hover {
+      background: rgba(99, 102, 241, 0.4);
+      border-color: #818cf8;
+      color: #fff;
+    }
+
+    /* टैब स्विचर */
+    .tab-header {
+      position: relative;
+      display: flex;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 2;
+      transition: color 0.3s;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+    }
+
+    .tab-slider {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: calc(50% - 5px);
+      height: calc(100% - 10px);
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      border-radius: 9px;
+      transition: transform 0.35s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      z-index: 1;
+    }
+
+    /* स्लाइडिंग फॉर्म रैपर */
+    .forms-wrapper {
+      display: flex;
+      width: 200%;
+      transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .form-box {
+      width: 50%;
+      padding: 0 4px;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 25px;
+      margin-bottom: 5px;
+    }
+
+    p.subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 15px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+      color: #e2e8f0;
+    }
+
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      padding: 11px 38px 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .input-group select option {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .input-group input::placeholder {
+      color: #94a3b8;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus {
+      border-color: #818cf8;
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 10px rgba(129, 140, 248, 0.3);
+    }
+
+    .otp-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .otp-row input {
+      padding-right: 12px;
+    }
+
+    .btn-otp {
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: #4f46e5;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-otp:hover {
+      background: #4338ca;
+    }
+
+    .btn-otp.verified {
+      background: #16a34a;
+      cursor: default;
+    }
+
+    .otp-verify-box {
+      display: none;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 32px;
+      cursor: pointer;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .forgot-link-row {
+      text-align: right;
+      margin-top: -6px;
+      margin-bottom: 14px;
+    }
+
+    .forgot-link-row span {
+      font-size: 13px;
+      color: #93c5fd;
+      cursor: pointer;
+    }
+
+    .forgot-link-row span:hover {
+      text-decoration: underline;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.4);
+    }
+
+    .msg {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13.5px;
+      min-height: 20px;
+      font-weight: 500;
+    }
+
+    .switch-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .switch-link span {
+      color: #f472b6;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .switch-link span:hover {
+      text-decoration: underline;
+    }
+
+    .hidden-section {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .user-info {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.8;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-logout {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+    }
+
+    /* ADMIN PANEL STYLES */
+    .admin-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .search-box::placeholder {
+      color: #94a3b8;
+    }
+
+    .btn-clear-all {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 9px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-clear-all:hover {
+      background: #b91c1c;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      white-space: nowrap;
+    }
+
+    th {
+      background: rgba(99, 102, 241, 0.25);
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-del-user {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 6px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-del-user:hover {
+      background: #dc2626;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="circle circle-1"></div>
+  <div class="circle circle-2"></div>
+
+  <div class="auth-container" id="mainContainer">
+    <!-- Top Admin Toggle Button -->
+    <div class="top-bar">
+      <button type="button" class="admin-toggle-btn" id="adminHeaderBtn" onclick="openAdminGate()">🛡️ Admin Panel</button>
+    </div>
+
+    <!-- 1. LOGIN & REGISTER SECTION -->
+    <div id="authSection">
+      <div class="tab-header">
+        <div class="tab-slider" id="tabSlider"></div>
+        <button type="button" class="tab-btn active" id="loginTabBtn" onclick="switchForm('login')">Sign In</button>
+        <button type="button" class="tab-btn" id="registerTabBtn" onclick="switchForm('register')">Register</button>
+      </div>
+
+      <div class="forms-wrapper" id="formsWrapper">
+        <!-- LOGIN FORM -->
+        <div class="form-box">
+          <h2>Welcome Back</h2>
+          <p class="subtitle">Sign in using your registered email & password</p>
+
+          <form id="loginForm">
+            <div class="input-group">
+              <label>Email Address</label>
+              <input type="email" id="loginEmail" placeholder="example@gmail.com" required />
+            </div>
+
+            <div class="input-group">
+              <label>Password</label>
+              <input type="password" id="loginPassword" placeholder="Enter your password" required />
+              <span class="toggle-password" onclick="togglePass('loginPassword', this)">👁️</span>
+            </div>
+
+            <div class="forgot-link-row">
+              <span onclick="openForgotSection()">Forgot Password?</span>
+            </div>
+
+            <button type="submit" class="btn-submit">Sign In</button>
+            <div class="msg" id="loginMsg"></div>
+          </form>
+
+          <div class="switch-link">
+            Don't have an account? <span onclick="switchForm('register')">Create Account</span>
+          </div>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div class="form-box">
+          <h2>Create Account</h2>
+          <p class="subtitle">Fill details & verify mobile OTP</p>
+
+          <form id="registerForm">
+            <div class="input-group">
+              <label>Full Name</label>
+              <input type="text" id="regName" placeholder="Enter full name" required />
+            </div>
+
+            <div class="input-group">
+              <label>Gender</label>
+              <select id="regGender" required>
+                <option value="" disabled selected>Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label>Mobile Number & OTP</label>
+              <div class="otp-row">
+                <input type="tel" id="regMobile" placeholder="10-digit mobile number" maxlength="10" pattern="[0-9]{10}" required />
+                <button type="button" class="btn-otp" id="sendOtpBtn" onclick="sendRegOTP()">Send OTP</button>
+              </div>
+              <div class="otp-verify-box" id="otpVerifyBox">
+                <input type="text" id="otpInput" placeholder="Enter 4-digit OTP" maxlength="4" />
+                <button type="button" class="btn-otp" onclick="verifyRegOTP()">Verify</button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label>Email Address</label>
+              <input type="email" id="regEmail" placeholder="example@gmail.com" required />
+            </div>
+
+            <div class="input-group">
+              <label>Password</label>
+              <input type="password" id="regPassword" placeholder="Min 6 characters" minlength="6" required />
+              <span class="toggle-password" onclick="togglePass('regPassword', this)">👁️</span>
+            </div>
+
+            <button type="submit" class="btn-submit">Register Now</button>
+            <div class="msg" id="regMsg"></div>
+          </form>
+
+          <div class="switch-link">
+            Already registered? <span onclick="switchForm('login')">Sign In</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. FORGOT PASSWORD SECTION -->
+    <div class="hidden-section" id="forgotSection">
+      <h2>Reset Password</h2>
+      <p class="subtitle">Verify OTP on your registered mobile/email to set a new password</p>
+
+      <form id="forgotForm">
+        <div class="input-group">
+          <label>Registered Email or Mobile Number</label>
+          <div class="otp-row">
+            <input type="text" id="forgotIdentifier" placeholder="Enter registered email or mobile" required />
+            <button type="button" class="btn-otp" id="sendForgotOtpBtn" onclick="sendForgotOTP()">Send OTP</button>
+          </div>
+        </div>
+
+        <div id="resetFieldsBox" style="display: none;">
+          <div class="input-group">
+            <label>Enter 4-Digit OTP</label>
+            <input type="text" id="forgotOtpInput" placeholder="Enter OTP shown below" maxlength="4" required />
+          </div>
+
+          <div class="input-group">
+            <label>New Password</label>
+            <input type="password" id="newPassword" placeholder="Min 6 characters" minlength="6" required />
+            <span class="toggle-password" onclick="togglePass('newPassword', this)">👁️</span>
+          </div>
+
+          <div class="input-group">
+            <label>Confirm New Password</label>
+            <input type="password" id="confirmNewPassword" placeholder="Re-enter new password" minlength="6" required />
+            <span class="toggle-password" onclick="togglePass('confirmNewPassword', this)">👁️</span>
+          </div>
+
+          <button type="submit" class="btn-submit">Update Password</button>
+        </div>
+
+        <div class="msg" id="forgotMsg"></div>
+      </form>
+
+      <div class="switch-link">
+        Remembered your password? <span onclick="backToMain()">Back to Sign In</span>
+      </div>
+    </div>
+
+    <!-- 3. USER DASHBOARD SECTION -->
+    <div class="hidden-section" id="dashboardSection" style="text-align: center;">
+      <h2>🎉 Login Successful!</h2>
+      <p class="subtitle">Your profile loaded from LocalStorage</p>
+      <div class="user-info" id="userInfoBox"></div>
+      <button type="button" class="btn-submit btn-logout" onclick="logoutUser()">Logout</button>
+    </div>
+
+    <!-- 4. ADMIN LOGIN PIN GATE -->
+    <div class="hidden-section" id="adminLoginSection">
+      <h2>🛡️ Admin Access</h2>
+      <p class="subtitle">Enter Admin PIN to view or delete registered users (Default PIN: <strong>1234</strong>)</p>
+
+      <form id="adminPinForm">
+        <div class="input-group">
+          <label>Admin Security PIN</label>
+          <input type="password" id="adminPinInput" placeholder="Enter 4-digit PIN (1234)" maxlength="4" required />
+        </div>
+        <button type="submit" class="btn-submit">Unlock Admin Panel</button>
+        <div class="msg" id="adminPinMsg"></div>
+      </form>
+
+      <div class="switch-link">
+        <span onclick="backToMain()">← Back to Login / Register</span>
+      </div>
+    </div>
+
+    <!-- 5. ADMIN PANEL / USER LIST SECTION -->
+    <div class="hidden-section" id="adminPanelSection">
+      <h2>📋 Registered Users (<span id="userCountBadge">0</span>)</h2>
+      <p class="subtitle">Manage all users saved in browser LocalStorage</p>
+
+      <div class="admin-controls">
+        <input type="text" class="search-box" id="adminSearchInput" placeholder="🔍 Search by name, email, or mobile..." oninput="renderUsersTable()" />
+        <button type="button" class="btn-clear-all" onclick="deleteAllUsers()">🗑️ Clear All</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Full Name</th>
+              <th>Gender</th>
+              <th>Mobile</th>
+              <th>Email</th>
+              <th>Password</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="switch-link" style="margin-top: 20px;">
+        <span onclick="backToMain()">← Exit Admin Panel</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let regOTP = null;
+    let isMobileVerified = false;
+    let forgotOTP = null;
+    let targetUserIndex = -1;
+    const ADMIN_PIN = "1234";
+
+    function hideAllSections() {
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('forgotSection').style.display = 'none';
+      document.getElementById('dashboardSection').style.display = 'none';
+      document.getElementById('adminLoginSection').style.display = 'none';
+      document.getElementById('adminPanelSection').style.display = 'none';
+      document.getElementById('mainContainer').classList.remove('wide-mode');
+    }
+
+    function backToMain() {
+      hideAllSections();
+      const activeUser = JSON.parse(localStorage.getItem('loggedInUser'));
+      if (activeUser) {
+        showDashboard(activeUser);
+      } else {
+        document.getElementById('authSection').style.display = 'block';
+        switchForm('login');
+      }
+    }
+
+    // 1. Login / Register स्लाइडर
+    function switchForm(type) {
+      const wrapper = document.getElementById('formsWrapper');
+      const slider = document.getElementById('tabSlider');
+      const loginTab = document.getElementById('loginTabBtn');
+      const regTab = document.getElementById('registerTabBtn');
+
+      document.getElementById('loginMsg').textContent = '';
+      document.getElementById('regMsg').textContent = '';
+
+      if (type === 'register') {
+        wrapper.style.transform = 'translateX(-50%)';
+        slider.style.transform = 'translateX(100%)';
+        regTab.classList.add('active');
+        loginTab.classList.remove('active');
+      } else {
+        wrapper.style.transform = 'translateX(0%)';
+        slider.style.transform = 'translateX(0%)';
+        loginTab.classList.add('active');
+        regTab.classList.remove('active');
+      }
+    }
+
+    // 2. Password Show / Hide
+    function togglePass(id, icon) {
+      const field = document.getElementById(id);
+      const isPass = field.type === 'password';
+      field.type = isPass ? 'text' : 'password';
+      icon.textContent = isPass ? '🙈' : '👁️';
+    }
+
+    // 3. Registration OTP
+    function sendRegOTP() {
+      const mobile = document.getElementById('regMobile').value.trim();
+      const regMsg = document.getElementById('regMsg');
+
+      if (!/^[0-9]{10}$/.test(mobile)) {
+        regMsg.style.color = '#f87171';
+        regMsg.textContent = '❌ Please enter a valid 10-digit mobile number!';
+        return;
+      }
+
+      regOTP = Math.floor(1000 + Math.random() * 9000).toString();
+      document.getElementById('otpVerifyBox').style.display = 'flex';
+      regMsg.style.color = '#38bdf8';
+      regMsg.textContent = `📩 Demo OTP sent to ${mobile}: ${regOTP}`;
+    }
+
+    function verifyRegOTP() {
+      const enteredOTP = document.getElementById('otpInput').value.trim();
+      const regMsg = document.getElementById('regMsg');
+      const sendBtn = document.getElementById('sendOtpBtn');
+
+      if (enteredOTP === regOTP && regOTP !== null) {
+        isMobileVerified = true;
+        document.getElementById('otpVerifyBox').style.display = 'none';
+        document.getElementById('regMobile').readOnly = true;
+        sendBtn.textContent = 'Verified ✓';
+        sendBtn.classList.add('verified');
+        sendBtn.disabled = true;
+        regMsg.style.color = '#4ade80';
+        regMsg.textContent = '✅ Mobile Number Verified!';
+      } else {
+        regMsg.style.color = '#f87171';
+        regMsg.textContent = '❌ Invalid OTP! Please try again.';
+      }
+    }
+
+    // 4. Register Submit -> LocalStorage
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const regMsg = document.getElementById('regMsg');
+
+      if (!isMobileVerified) {
+        regMsg.style.color = '#f87171';
+        regMsg.textContent = '❌ Please verify your mobile number with OTP first!';
+        return;
+      }
+
+      const name = document.getElementById('regName').value.trim();
+      const gender = document.getElementById('regGender').value;
+      const mobile = document.getElementById('regMobile').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+
+      let users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+
+      if (users.some(u => u.email === email || u.mobile === mobile)) {
+        regMsg.style.color = '#f87171';
+        regMsg.textContent = '❌ Email or Mobile already registered! Please Sign In.';
+        return;
+      }
+
+      users.push({ name, gender, mobile, email, password });
+      localStorage.setItem('registeredUsers', JSON.stringify(users));
+
+      regMsg.style.color = '#4ade80';
+      regMsg.textContent = '✅ Registration Successful! Redirecting to Sign In...';
+
+      setTimeout(() => {
+        this.reset();
+        isMobileVerified = false;
+        regOTP = null;
+        document.getElementById('regMobile').readOnly = false;
+        const sendBtn = document.getElementById('sendOtpBtn');
+        sendBtn.textContent = 'Send OTP';
+        sendBtn.classList.remove('verified');
+        sendBtn.disabled = false;
+        switchForm('login');
+        document.getElementById('loginEmail').value = email;
+      }, 1500);
+    });
+
+    // 5. Login Submit
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const loginMsg = document.getElementById('loginMsg');
+
+      const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+      const matchedUser = users.find(u => u.email === email && u.password === password);
+
+      if (matchedUser) {
+        localStorage.setItem('loggedInUser', JSON.stringify(matchedUser));
+        showDashboard(matchedUser);
+      } else {
+        loginMsg.style.color = '#f87171';
+        loginMsg.textContent = '❌ Invalid Email or Password!';
+      }
+    });
+
+    // 6. Forgot Password
+    function openForgotSection() {
+      hideAllSections();
+      document.getElementById('forgotSection').style.display = 'block';
+      document.getElementById('forgotForm').reset();
+      document.getElementById('resetFieldsBox').style.display = 'none';
+      document.getElementById('forgotIdentifier').readOnly = false;
+      document.getElementById('forgotMsg').textContent = '';
+      forgotOTP = null;
+      targetUserIndex = -1;
+    }
+
+    function sendForgotOTP() {
+      const identifier = document.getElementById('forgotIdentifier').value.trim().toLowerCase();
+      const forgotMsg = document.getElementById('forgotMsg');
+
+      if (!identifier) {
+        forgotMsg.style.color = '#f87171';
+        forgotMsg.textContent = '❌ Please enter your registered Email or Mobile!';
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+      targetUserIndex = users.findIndex(u => u.email === identifier || u.mobile === identifier);
+
+      if (targetUserIndex === -1) {
+        forgotMsg.style.color = '#f87171';
+        forgotMsg.textContent = '❌ No account found with this Email or Mobile!';
+        return;
+      }
+
+      const matchedUser = users[targetUserIndex];
+      forgotOTP = Math.floor(1000 + Math.random() * 9000).toString();
+
+      document.getElementById('forgotIdentifier').readOnly = true;
+      document.getElementById('resetFieldsBox').style.display = 'block';
+      forgotMsg.style.color = '#38bdf8';
+      forgotMsg.textContent = `📩 Demo OTP sent to registered mobile (${matchedUser.mobile}): ${forgotOTP}`;
+    }
+
+    document.getElementById('forgotForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const enteredOTP = document.getElementById('forgotOtpInput').value.trim();
+      const newPass = document.getElementById('newPassword').value;
+      const confirmPass = document.getElementById('confirmNewPassword').value;
+      const forgotMsg = document.getElementById('forgotMsg');
+
+      if (enteredOTP !== forgotOTP || forgotOTP === null) {
+        forgotMsg.style.color = '#f87171';
+        forgotMsg.textContent = '❌ Invalid OTP! Please check the OTP and try again.';
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        forgotMsg.style.color = '#f87171';
+        forgotMsg.textContent = '❌ New Password and Confirm Password do not match!';
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+      if (targetUserIndex !== -1 && users[targetUserIndex]) {
+        users[targetUserIndex].password = newPass;
+        localStorage.setItem('registeredUsers', JSON.stringify(users));
+
+        const updatedEmail = users[targetUserIndex].email;
+        forgotMsg.style.color = '#4ade80';
+        forgotMsg.textContent = '✅ Password updated successfully! Redirecting to Sign In...';
+
+        setTimeout(() => {
+          backToMain();
+          document.getElementById('loginEmail').value = updatedEmail;
+        }, 1500);
+      }
+    });
+
+    // 7. User Dashboard & Logout
+    function showDashboard(user) {
+      hideAllSections();
+      document.getElementById('dashboardSection').style.display = 'block';
+      document.getElementById('userInfoBox').innerHTML = `
+        <strong>👤 Name:</strong> ${user.name}<br>
+        <strong>⚧ Gender:</strong> ${user.gender}<br>
+        <strong>📱 Mobile:</strong> +91 ${user.mobile} (Verified)<br>
+        <strong>📧 Email:</strong> ${user.email}
+      `;
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('loggedInUser');
+      backToMain();
+      document.getElementById('loginForm').reset();
+    }
+
+    // 8. ADMIN PANEL LOGIC
+    function openAdminGate() {
+      hideAllSections();
+      document.getElementById('adminLoginSection').style.display = 'block';
+      document.getElementById('adminPinForm').reset();
+      document.getElementById('adminPinMsg').textContent = '';
+    }
+
+    document.getElementById('adminPinForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const enteredPin = document.getElementById('adminPinInput').value.trim();
+      const msg = document.getElementById('adminPinMsg');
+
+      if (enteredPin === ADMIN_PIN) {
+        hideAllSections();
+        document.getElementById('mainContainer').classList.add('wide-mode');
+        document.getElementById('adminPanelSection').style.display = 'block';
+        document.getElementById('adminSearchInput').value = '';
+        renderUsersTable();
+      } else {
+        msg.style.color = '#f87171';
+        msg.textContent = '❌ Wrong Admin PIN! Hint: Use 1234';
+      }
+    });
+
+    function renderUsersTable() {
+      const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+      const query = document.getElementById('adminSearchInput').value.trim().toLowerCase();
+      const tbody = document.getElementById('usersTableBody');
+      document.getElementById('userCountBadge').textContent = users.length;
+
+      const filtered = users
+        .map((user, originalIndex) => ({ ...user, originalIndex }))
+        .filter(u =>
+          u.name.toLowerCase().includes(query) ||
+          u.email.toLowerCase().includes(query) ||
+          u.mobile.includes(query)
+        );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No registered users found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((u, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${u.name}</td>
+          <td>${u.gender}</td>
+          <td>${u.mobile}</td>
+          <td>${u.email}</td>
+          <td>${u.password}</td>
+          <td>
+            <button type="button" class="btn-del-user" onclick="deleteSingleUser(${u.originalIndex})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteSingleUser(index) {
+      let users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+      const userToDelete = users[index];
+      if (!userToDelete) return;
+
+      if (confirm(`Delete user "${userToDelete.name}" (${userToDelete.email})?`)) {
+        // अगर डिलीट होने वाला यूजर लॉगिन भी है तो उसे लॉगआउट कर दें
+        const activeUser = JSON.parse(localStorage.getItem('loggedInUser'));
+        if (activeUser && activeUser.email === userToDelete.email) {
+          localStorage.removeItem('loggedInUser');
+        }
+
+        users.splice(index, 1);
+        localStorage.setItem('registeredUsers', JSON.stringify(users));
+        renderUsersTable();
+      }
+    }
+
+    function deleteAllUsers() {
+      const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+      if (users.length === 0) {
+        alert('User list is already empty.');
+        return;
+      }
+
+      if (confirm('Are you sure you want to delete ALL registered users?')) {
+        localStorage.removeItem('registeredUsers');
+        localStorage.removeItem('loggedInUser');
+        renderUsersTable();
+      }
+    }
+
+    window.onload = function () {
+      const activeUser = JSON.parse(localStorage.getItem('loggedInUser'));
+      if (activeUser) {
+        showDashboard(activeUser);
+      }
+    };
+  </script>
+
+</body>
+</html>

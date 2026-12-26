@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Speed Test (English &amp; Hindi)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="box">
+    <h1>Typing Speed Test (English &amp; Hindi)</h1>
+
+    <div class="row">
+      <div class="group">
+        <select id="langSel" title="Language">
+          <option value="hi" selected>Hindi</option>
+          <option value="en">English</option>
+        </select>
+        <select id="paraSel" title="Choose Paragraph"></select>
+        <select id="dur" title="Timer">
+          <option value="free">Free Time (No Limit)</option>
+          <option value="1" selected>1 Min</option>
+          <option value="2">2 Min</option>
+          <option value="3">3 Min</option>
+          <option value="4">4 Min</option>
+          <option value="5">5 Min</option>
+          <option value="6">6 Min</option>
+          <option value="7">7 Min</option>
+          <option value="8">8 Min</option>
+          <option value="9">9 Min</option>
+          <option value="10">10 Min</option>
+          <option value="custom">Custom Time</option>
+        </select>
+        <span id="customTimeBox" class="group hidden">
+          <input type="number" id="customMinIn" min="1" max="120" value="15" style="width:65px;padding:6px;border-radius:6px;border:1px solid #ccc" />
+          <button type="button" id="setCustomTimeBtn">Set</button>
+        </span>
+      </div>
+      <div class="group">
+        <button type="button" id="custToggle" class="sec">Custom Text</button>
+        <button type="button" id="finishBtn" class="on">Finish Test</button>
+        <button type="button" id="restBtn">Restart</button>
+      </div>
+    </div>
+
+    <div class="row sub">
+      <div class="group">
+        <label for="fSlider"><b>Font Size:</b></label>
+        <input type="range" id="fSlider" min="14" max="32" value="20" />
+        <span id="fVal">20px</span>
+      </div>
+      <button type="button" id="bsBtn" class="off">Backspace: OFF</button>
+    </div>
+
+    <div class="stats">
+      <div>Time: <span id="time">01:00</span></div>
+      <div>Gross WPM: <span id="lGross">0</span></div>
+      <div>Net WPM: <span id="lWpm">0</span></div>
+      <div>Errors: <span id="lErr" class="err">0</span></div>
+      <div>Accuracy: <span id="lAcc">100%</span></div>
+    </div>
+
+    <div id="custBox" class="custom hidden">
+      <b>Apna English ya Hindi Paragraph Yahan Paste Karein:</b>
+      <textarea
+        id="custIn"
+        placeholder="Yahan Hindi ya English paragraph paste karein..."
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      ></textarea>
+      <button type="button" id="custApply">Set Paragraph</button>
+    </div>
+
+    <div id="disp" class="display"></div>
+
+    <textarea
+      id="inBox"
+      placeholder="Yahan type karna shuru karein..."
+      rows="3"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      data-gramm="false"
+      data-gramm_editor="false"
+      data-enable-grammarly="false"
+    ></textarea>
+
+    <div id="resBox" class="result hidden">
+      <h2>Final Test Result</h2>
+      <div class="res-grid">
+        <div class="res-item"><b>Gross Speed:</b> <span id="fGross">0</span> WPM</div>
+        <div class="res-item"><b>Net Speed:</b> <span id="fWpm">0</span> WPM</div>
+        <div class="res-item"><b>Accuracy:</b> <span id="fAcc">0%</span></div>
+        <div class="res-item"><b>Char Errors:</b> <span id="fErr" class="err">0</span></div>
+        <div class="res-item"><b>Correct Words:</b> <span id="fOkW" class="ok">0</span></div>
+        <div class="res-item"><b>Wrong Words:</b> <span id="fBadW" class="err">0</span></div>
+      </div>
+
+      <div id="mistakeBox" class="mistake-box hidden">
+        <h3>Galat Likhe Gaye Shabd (Typed =&gt; Sahi Shabd):</h3>
+        <div id="mistakeList" class="mistake-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

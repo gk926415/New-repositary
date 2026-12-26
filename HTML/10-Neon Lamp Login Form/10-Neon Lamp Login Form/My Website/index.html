@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Welcome Website</title>
+    <!-- CSS File Link -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Animated Welcome Screen -->
+    <div id="welcomeOverlay">
+        <div class="welcome-text" id="animatedGreeting"></div>
+        <p class="welcome-sub">Aapka hamari website par hardik swagat hai!</p>
+        <button class="enter-btn" onclick="closeWelcome()">Explore Website</button>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header>
+        <div><strong>MyWebsite</strong></div>
+        <nav>
+            <a onclick="showWelcome()">Home</a>
+            <a href="#tools">Tools</a>
+            <a href="#contact">Contact</a>
+            <button class="theme-btn" onclick="toggleTheme()">Dark Mode</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Home Section -->
+        <section id="home" class="card">
+            <h2>Main Dashboard</h2>
+            <p>Upar <strong>Home</strong> button par click karke animated welcome screen ko kabhi bhi dekh sakte hain.</p>
+        </section>
+
+        <!-- Functional Feature: Task / Notes Manager -->
+        <section id="tools" class="card">
+            <h2>Live Task / Note Saver</h2>
+            <div class="input-group">
+                <input type="text" id="taskInput" placeholder="Koi naya note ya kaam likhein...">
+                <button class="action-btn" onclick="addTask()">Add</button>
+            </div>
+            <ul id="taskList"></ul>
+        </section>
+
+        <!-- Functional Contact Form -->
+        <section id="contact" class="card">
+            <h2>Contact Karein</h2>
+            <form onsubmit="submitForm(event)">
+                <div style="margin-bottom: 10px;">
+                    <input type="text" id="userName" placeholder="Aapka Naam" required>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <textarea id="userMsg" rows="3" placeholder="Aapka Message..." required></textarea>
+                </div>
+                <button type="submit" class="action-btn">Message Bhejein</button>
+            </form>
+            <p id="formStatus"></p>
+        </section>
+    </div>
+
+    <!-- JavaScript File Link -->
+    <script src="script.js"></script>
+</body>
+</html>

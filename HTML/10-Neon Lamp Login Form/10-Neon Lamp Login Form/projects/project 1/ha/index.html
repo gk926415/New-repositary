@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Speed Test</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #f4f6f9; margin: 0; padding: 12px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 820px; background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    h1 { margin: 0 0 12px; text-align: center; color: #222; font-size: 22px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    select, button { padding: 7px 11px; font-size: 14px; border-radius: 6px; border: 1px solid #ccc; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .btn-secondary { background: #4b5563; }
+    .btn-secondary:hover { background: #374151; }
+    .live-stats { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-around; background: #eff6ff; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 15px; font-weight: bold; color: #1e3a8a; }
+    .error-val { color: #dc2626; }
+    .badge { background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-size: 11px; vertical-align: middle; }
+    .custom-section { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+    .custom-section textarea { margin: 6px 0; font-size: 14px; height: 70px; }
+
+    /* Fixed height + auto scroll for long custom paragraphs */
+    .text-display {
+      position: relative;
+      background: #f9fafb;
+      border: 2px solid #cbd5e1;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 19px;
+      line-height: 1.8;
+      margin-bottom: 12px;
+      height: 150px;
+      max-height: 150px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      scroll-behavior: smooth;
+      color: #111827;
+    }
+
+    .word { display: inline-block; margin-right: 6px; padding: 1px 4px; border-radius: 4px; max-width: 100%; }
+    .word.active { background: #fef08a; outline: 2px solid #eab308; }
+    .char.correct { color: #16a34a; }
+    .char.wrong { color: #dc2626; background: #fee2e2; }
+
+    textarea { width: 100%; font-size: 17px; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; resize: none; }
+    .result-box { margin-top: 14px; padding: 14px; border-radius: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Typing Speed Test <span class="badge">Backspace Off</span></h1>
+
+    <div class="controls">
+      <div>
+        <label for="duration">Timer:</label>
+        <select id="duration">
+          <option value="1" selected>1 Min</option>
+          <option value="2">2 Min</option>
+          <option value="3">3 Min</option>
+          <option value="4">4 Min</option>
+          <option value="5">5 Min</option>
+          <option value="6">6 Min</option>
+          <option value="7">7 Min</option>
+          <option value="8">8 Min</option>
+          <option value="9">9 Min</option>
+          <option value="10">10 Min</option>
+        </select>
+      </div>
+      <div>
+        <button type="button" id="next-para-btn" class="btn-secondary">Next Para</button>
+        <button type="button" id="toggle-custom-btn" class="btn-secondary">Custom Text</button>
+        <button type="button" id="restart-btn">Restart</button>
+      </div>
+    </div>
+
+    <div class="live-stats">
+      <div>Time: <span id="time">01:00</span></div>
+      <div>WPM: <span id="live-wpm">0</span></div>
+      <div>Errors: <span id="live-errors" class="error-val">0</span></div>
+      <div>Accuracy: <span id="live-accuracy">100%</span></div>
+    </div>
+
+    <div id="custom-section" class="custom-section hidden">
+      <label for="custom-input"><strong>Apna Paragraph Yahan Paste Karein:</strong></label>
+      <textarea id="custom-input" placeholder="Apna text likhein ya paste karein..."></textarea>
+      <button type="button" id="apply-custom-btn">Set Paragraph</button>
+    </div>
+
+    <div id="text-display" class="text-display"></div>
+
+    <textarea id="input-box" placeholder="Yahan type karna shuru karein..." rows="3"></textarea>
+
+    <div id="result-box" class="result-box hidden">
+      <h2>Final Test Result</h2>
+      <p><strong>Typing Speed (WPM):</strong> <span id="wpm">0</span></p>
+      <p><strong>Total Errors:</strong> <span id="errors">0</span></p>
+      <p><strong>Accuracy:</strong> <span id="accuracy">0%</span></p>
+    </div>
+  </div>
+
+  <script>
+    const paragraphs = [
+      "Practice makes a man perfect when you stay consistent every single day. Typing fast with high accuracy takes focus, relaxed fingers, and steady rhythm.",
+      "Technology changes rapidly and learning new skills opens many doors. Keep building small projects to understand how web pages work in real time.",
+      "A good keyboard habit helps you write emails, code, and notes much faster. Always watch the target text carefully instead of looking down at the keys.",
+      "Success comes to those who work patiently on their weaknesses. Start slow, avoid rushing, and your speed will naturally grow week by week.",
+      "Despite substantial evidence for multiple glaciations in Britain and Scandinavia during the Quaternary, the interaction between these ice masses in eastern England and in the North Sea remains unclear. There is extensive evidence of large Scandinavian and British ice sheets in the North Sea during each of the main glacial stages (Ehlers et al. 1984; Sejrup et al. 2005; Davies et al. 2011). Coalescence of the British-Irish Ice Sheet (BIIS) and Fennoscandian Ice Sheet (FIS) have been suggested during MIS 12, MIS 6 and the Devensian (MIS 5d-2) (Catt and Penny 1966; Catt and Digby 1988; Bowen 1999; Carr et al. 2006; Catt 2007; Davies et al. 2009; 2012), with Scandinavian ice reaching the coast of eastern England during MIS 6 and MIS 12. However, recent research in north Norfolk has challenged this argument, suggesting that the North Sea Drift tills, which were traditionally thought to comprise Scandinavian and Scottish tills, have purely a Scottish provenance, and may in fact be older than MIS 12 (Lee et al. 2002; 2004; 2012).Bowen, D.Q., 1999. On the correlation and classification of Quaternary deposits and land-sea correlations, A Revised Correlation of Quaternary Deposits in the British Isles. Geological Society Special Report, Special Report 23. Geological Society of London, London, pp. 1-10. Carr, S.J., Holmes, R., van der Meer, J.J.M. and Rose, J., 2006. The Last Glacial Maximum in the North Sea: Micromorphological evidence of extensive glaciation. Journal of Quaternary Science, 21(6), pp.579-588. Catt,"
+    ];
+
+    const durationSelect = document.getElementById("duration");
+    const timeEl = document.getElementById("time");
+    const liveWpmEl = document.getElementById("live-wpm");
+    const liveErrorsEl = document.getElementById("live-errors");
+    const liveAccuracyEl = document.getElementById("live-accuracy");
+    const nextParaBtn = document.getElementById("next-para-btn");
+    const toggleCustomBtn = document.getElementById("toggle-custom-btn");
+    const customSection = document.getElementById("custom-section");
+    const customInput = document.getElementById("custom-input");
+    const applyCustomBtn = document.getElementById("apply-custom-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const textDisplay = document.getElementById("text-display");
+    const inputBox = document.getElementById("input-box");
+    const resultBox = document.getElementById("result-box");
+    const wpmEl = document.getElementById("wpm");
+    const errorsEl = document.getElementById("errors");
+    const accuracyEl = document.getElementById("accuracy");
+
+    let currentParaIndex = 0;
+    let activeText = paragraphs[0];
+    let targetWords = [];
+    let totalSeconds = 60;
+    let remainingSeconds = 60;
+    let timerInterval = null;
+    let isRunning = false;
+    let isFinished = false;
+    let totalErrors = 0;
+    let correctChars = 0;
+    let typedChars = 0;
+    let lastValidValue = "";
+
+    function formatTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+    }
+
+    function renderText(text) {
+      const cleanText = text.trim().replace(/\s+/g, " ");
+      targetWords = cleanText.split(" ");
+      textDisplay.innerHTML = "";
+      textDisplay.scrollTop = 0;
+
+      targetWords.forEach((word, wIdx) => {
+        const wordSpan = document.createElement("span");
+        wordSpan.className = wIdx === 0 ? "word active" : "word";
+        for (let i = 0; i < word.length; i++) {
+          const charSpan = document.createElement("span");
+          charSpan.className = "char";
+          charSpan.textContent = word[i];
+          wordSpan.appendChild(charSpan);
+        }
+        textDisplay.appendChild(wordSpan);
+      });
+    }
+
+    function calculateMetrics() {
+      const elapsedSeconds = totalSeconds - remainingSeconds;
+      const elapsedMinutes = Math.max(elapsedSeconds / 60, 1 / 60);
+      const wpm = typedChars > 0 ? Math.round((correctChars / 5) / elapsedMinutes) : 0;
+      const accuracy = typedChars > 0 ? Math.max(0, Math.round(((typedChars - totalErrors) / typedChars) * 100)) : 100;
+
+      liveWpmEl.textContent = wpm;
+      liveErrorsEl.textContent = totalErrors;
+      liveAccuracyEl.textContent = `${accuracy}%`;
+      return { wpm, accuracy };
+    }
+
+    function resetTest() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      isFinished = false;
+      totalErrors = 0;
+      correctChars = 0;
+      typedChars = 0;
+      lastValidValue = "";
+
+      totalSeconds = parseInt(durationSelect.value, 10) * 60;
+      remainingSeconds = totalSeconds;
+      timeEl.textContent = formatTime(remainingSeconds);
+
+      liveWpmEl.textContent = "0";
+      liveErrorsEl.textContent = "0";
+      liveAccuracyEl.textContent = "100%";
+
+      inputBox.value = "";
+      inputBox.disabled = false;
+      resultBox.classList.add("hidden");
+      renderText(activeText);
+    }
+
+    function finishTest() {
+      if (isFinished) return;
+      isFinished = true;
+      clearInterval(timerInterval);
+      isRunning = false;
+      inputBox.disabled = true;
+
+      const { wpm, accuracy } = calculateMetrics();
+      wpmEl.textContent = wpm;
+      errorsEl.textContent = totalErrors;
+      accuracyEl.textContent = `${accuracy}%`;
+      resultBox.classList.remove("hidden");
+    }
+
+    function startTimer() {
+      if (isRunning || isFinished) return;
+      isRunning = true;
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        timeEl.textContent = formatTime(remainingSeconds);
+        calculateMetrics();
+        if (remainingSeconds <= 0) finishTest();
+      }, 1000);
+    }
+
+    function updateHighlightAndScroll() {
+      const wordSpans = textDisplay.querySelectorAll(".word");
+      const typedValue = inputBox.value;
+      const typedWords = typedValue.split(" ");
+      const activeIdx = Math.min(typedWords.length - 1, wordSpans.length - 1);
+
+      let errorsCount = 0;
+
+      wordSpans.forEach((wSpan, idx) => {
+        const isActive = idx === activeIdx;
+        wSpan.classList.toggle("active", isActive);
+if (isActive) {
+const targetScroll = wSpan.offsetTop - textDisplay.clientHeight / 2 + wSpan.offsetHeight / 2;
+textDisplay.scrollTop = Math.max(0, targetScroll);
+}
+const charSpans = wSpan.querySelectorAll(".char");
+const currentTypedWord = typedWords[idx] || "";
+charSpans.forEach((cSpan, cIdx) => {
+cSpan.classList.remove("correct", "wrong");
+if (idx < typedWords.length && cIdx < currentTypedWord.length) {
+if (currentTypedWord[cIdx] === cSpan.textContent) {
+cSpan.classList.add("correct");
+} else {
+cSpan.classList.add("wrong");
+errorsCount++;
+}
+}
+});
+});
+totalErrors = errorsCount;
+typedChars = typedValue.replace(/\s+/g, "").length;
+correctChars = Math.max(0, typedChars - totalErrors);
+calculateMetrics();
+const lastWordIdx = targetWords.length - 1;
+const lastTypedWord = typedWords[lastWordIdx] || "";
+if (
+typedWords.length > targetWords.length ||
+(typedWords.length === targetWords.length && lastTypedWord.length >= targetWords[lastWordIdx].length)
+) {
+finishTest();
+}
+}
+inputBox.addEventListener("keydown", (e) => {
+if (e.key === "Backspace" || e.key === "Delete") {
+e.preventDefault();
+}
+});
+inputBox.addEventListener("input", () => {
+if (inputBox.value.length < lastValidValue.length) {
+inputBox.value = lastValidValue;
+return;
+}
+lastValidValue = inputBox.value;
+if (!isRunning && inputBox.value.trim().length > 0) {
+startTimer();
+}
+updateHighlightAndScroll();
+});
+durationSelect.addEventListener("change", resetTest);
+nextParaBtn.addEventListener("click", () => {
+currentParaIndex = (currentParaIndex + 1) % paragraphs.length;
+activeText = paragraphs[currentParaIndex];
+resetTest();
+});
+toggleCustomBtn.addEventListener("click", () => customSection.classList.toggle("hidden"));
+applyCustomBtn.addEventListener("click", () => {
+const userText = customInput.value.trim();
+if (!userText) return alert("Pehle box me koi paragraph likhein ya paste karein.");
+activeText = userText;
+customSection.classList.add("hidden");
+inputBox.focus();
+resetTest();
+});
+restartBtn.addEventListener("click", resetTest);
+resetTest();
+    </script>
+    </body>
+    </html>

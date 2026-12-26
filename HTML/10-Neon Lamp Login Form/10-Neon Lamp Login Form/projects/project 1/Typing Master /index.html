@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Master</title>
+<style>
+  :root {
+    --primary: #1e40af;
+    --secondary: #3b82f6;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --correct: #16a34a;
+    --incorrect: #dc2626;
+    --current: #e0e7ff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    letter-spacing: 0.5px;
+  }
+
+  .badge {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 950px;
+    width: 95%;
+    margin: 20px auto;
+    flex: 1;
+  }
+
+  /* Control Panel */
+  .controls {
+    background: var(--card);
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .control-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  select, input[type="range"], button {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.9rem;
+    background: white;
+  }
+
+  /* Live Stats Bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .stat-box {
+    background: var(--card);
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    border-bottom: 3px solid var(--secondary);
+  }
+
+  .stat-box span {
+    display: block;
+    font-size: 0.75rem;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+
+  .stat-box strong {
+    font-size: 1.4rem;
+    color: var(--primary);
+  }
+
+  /* Typing Display Box */
+  .typing-area {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 15px;
+  }
+
+  #paragraph-display {
+    height: 170px;
+    overflow-y: auto;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    line-height: 1.7;
+    font-size: 20px;
+    margin-bottom: 15px;
+    user-select: none;
+    word-spacing: 3px;
+  }
+
+  .word {
+    padding: 2px 4px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  .word.current {
+    background-color: var(--current);
+    border-bottom: 2px solid var(--primary);
+  }
+
+  .word.correct {
+    color: var(--correct);
+  }
+
+  .word.incorrect {
+    color: var(--incorrect);
+    text-decoration: underline;
+  }
+
+  #typing-input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 1.1rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  #typing-input:focus {
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    padding: 10px 20px;
+  }
+
+  .btn-primary:hover {
+    background: #1e3a8a;
+  }
+
+  /* Result Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+
+  .modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    max-width: 450px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+
+  .modal-content h2 {
+    color: var(--primary);
+    margin-bottom: 15px;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 15px 0;
+    text-align: left;
+  }
+
+  .result-item {
+    background: #f1f5f9;
+    padding: 10px;
+    border-radius: 8px;
+  }
+
+  .result-item small {
+    color: #64748b;
+    display: block;
+  }
+
+  .result-item b {
+    font-size: 1.2rem;
+    color: #0f172a;
+  }
+
+  footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⌨️ Typing Master</h1>
+  <span class="badge">Pro Edition</span>
+</header>
+
+<div class="container">
+  <!-- Settings / Controls -->
+  <div class="controls">
+    <div class="control-group">
+      <label for="difficulty">Difficulty Level</label>
+      <select id="difficulty">
+        <option value="easy">Easy (Basic)</option>
+        <option value="medium">Medium (Standard)</option>
+        <option value="hard">Hard (Advanced)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="time-select">Duration (Minutes)</label>
+      <select id="time-select">
+        <option value="60">1 Minute</option>
+        <option value="120">2 Minutes</option>
+        <option value="300">5 Minutes</option>
+        <option value="600">10 Minutes</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="backspace-mode">Backspace Key</label>
+      <select id="backspace-mode">
+        <option value="on">Allowed (ON)</option>
+        <option value="off">Disabled (OFF)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="font-slider">Font Size: <span id="font-val">20</span>px</label>
+      <input type="range" id="font-slider" min="14" max="32" value="20">
+    </div>
+  </div>
+
+  <!-- Live Stats -->
+  <div class="stats-bar">
+    <div class="stat-box">
+      <span>Time Left</span>
+      <strong id="timer">01:00</strong>
+    </div>
+    <div class="stat-box">
+      <span>Net WPM</span>
+      <strong id="wpm">0</strong>
+    </div>
+    <div class="stat-box">
+      <span>Accuracy</span>
+      <strong id="accuracy">100%</strong>
+    </div>
+    <div class="stat-box">
+      <span>Errors</span>
+      <strong id="errors">0</strong>
+    </div>
+  </div>
+
+  <!-- Typing Area -->
+  <div class="typing-area">
+    <div id="paragraph-display"></div>
+    <input type="text" id="typing-input" placeholder="Click here and start typing to begin the test..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div class="action-buttons">
+      <button class="btn-primary" id="restart-btn">Restart Test</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Card Modal -->
+<div class="modal" id="result-modal">
+  <div class="modal-content">
+    <h2>🎉 Typing Master Result</h2>
+    <p id="result-date" style="font-size: 0.85rem; color: #64748b;"></p>
+    <div class="result-grid">
+      <div class="result-item">
+        <small>Gross Speed</small>
+        <b id="res-gross">0 WPM</b>
+      </div>
+      <div class="result-item">
+        <small>Net Speed</small>
+        <b id="res-net">0 WPM</b>
+      </div>
+      <div class="result-item">
+        <small>Accuracy</small>
+        <b id="res-acc">0%</b>
+      </div>
+      <div class="result-item">
+        <small>Wrong Words</small>
+        <b id="res-err">0</b>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="window.print()" style="margin-right: 8px;">Print / Save PDF</button>
+    <button class="btn-primary" id="close-modal">Try Again</button>
+  </div>
+</div>
+
+<footer>
+  Typing Master Application &bull; Practice Daily for High Speed & Accuracy
+</footer>
+
+<script>
+  const paragraphs = {
+    easy: [
+      "The sun rises in the east and sets in the west every single day. Learning how to type fast and accurately is a great skill for students and office workers. Keep your fingers on the home row keys and look at the screen while typing. Practice daily for fifteen minutes to improve your speed without making mistakes.",
+      "A good habit brings peace and success in life. Reading books helps us gain knowledge and understand the world better. Always stay calm and focus on one task at a time so that you can finish your work properly."
+    ],
+    medium: [
+      "Technology has transformed the way people communicate, work, and learn across the globe. Modern computers and smartphones allow instant access to vast amounts of information within seconds. However, developing strong foundational skills like touch typing remains essential for productivity in any digital workplace.",
+      "Effective time management requires setting clear priorities and avoiding unnecessary distractions. When individuals organize their daily schedules carefully, they accomplish complex projects well before deadlines while maintaining a healthy balance between work and personal life."
+    ],
+    hard: [
+      "Quantum computing represents a paradigm shift in computational science, utilizing qubits capable of existing in superposition states rather than classical binary bits. Consequently, cryptographic algorithms, molecular simulations, and large-scale optimization problems could soon experience exponential acceleration beyond conventional supercomputers.",
+      "Navigating fluctuating macroeconomic environments demands rigorous analytical frameworks, meticulous risk diversification, and strategic adaptability. Organizations that integrate sustainable innovation with resilient supply-chain architectures consistently outperform competitors during prolonged periods of market volatility."
+    ]
+  };
+
+  const displayEl = document.getElementById("paragraph-display");
+  const inputEl = document.getElementById("typing-input");
+  const difficultyEl = document.getElementById("difficulty");
+  const timeSelectEl = document.getElementById("time-select");
+  const backspaceEl = document.getElementById("backspace-mode");
+  const fontSliderEl = document.getElementById("font-slider");
+  const fontValEl = document.getElementById("font-val");
+
+  const timerEl = document.getElementById("timer");
+  const wpmEl = document.getElementById("wpm");
+  const accEl = document.getElementById("accuracy");
+  const errEl = document.getElementById("errors");
+
+  const modalEl = document.getElementById("result-modal");
+
+  let wordsList = [];
+  let currentIndex = 0;
+  let correctWords = 0;
+  let wrongWords = 0;
+  let totalTime = 60;
+  let timeLeft = 60;
+  let timer = null;
+  let isRunning = false;
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function getRandomParagraph() {
+    const level = difficultyEl.value;
+    const list = paragraphs[level];
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function appendWords() {
+    const text = getRandomParagraph();
+    const newWords = text.split(" ");
+    newWords.forEach((word) => {
+      const span = document.createElement("span");
+      span.className = "word";
+      span.textContent = word;
+      displayEl.appendChild(span);
+      displayEl.appendChild(document.createTextNode(" "));
+      wordsList.push(word);
+    });
+    updateHighlight();
+  }
+
+  function updateHighlight() {
+    const spans = displayEl.querySelectorAll(".word");
+    spans.forEach(s => s.classList.remove("current"));
+    if (spans[currentIndex]) {
+      spans[currentIndex].classList.add("current");
+      spans[currentIndex].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function resetTest() {
+    clearInterval(timer);
+    isRunning = false;
+    totalTime = parseInt(timeSelectEl.value);
+    timeLeft = totalTime;
+    timerEl.textContent = formatTime(timeLeft);
+
+    wordsList = [];
+    currentIndex = 0;
+    correctWords = 0;
+    wrongWords = 0;
+
+    wpmEl.textContent = "0";
+    accEl.textContent = "100%";
+    errEl.textContent = "0";
+
+    displayEl.innerHTML = "";
+    inputEl.value = "";
+    inputEl.disabled = false;
+    modalEl.style.display = "none";
+
+    appendWords();
+    appendWords(); // Load extra paragraph so user never runs out
+  }
+
+  function startTimer() {
+    if (isRunning) return;
+    isRunning = true;
+    timer = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = formatTime(timeLeft);
+      updateLiveStats();
+
+      if (timeLeft <= 0) {
+        finishTest();
+      }
+    }, 1000);
+  }
+
+  function updateLiveStats() {
+    const elapsedMinutes = (totalTime - timeLeft) / 60;
+    if (elapsedMinutes <= 0) return;
+
+    const totalTyped = correctWords + wrongWords;
+    const grossWPM = Math.round(totalTyped / elapsedMinutes);
+    const netWPM = Math.max(0, Math.round(correctWords / elapsedMinutes));
+    const accuracy = totalTyped > 0 ? Math.round((correctWords / totalTyped) * 100) : 100;
+
+    wpmEl.textContent = netWPM;
+    accEl.textContent = accuracy + "%";
+    errEl.textContent = wrongWords;
+  }
+
+  function finishTest() {
+    clearInterval(timer);
+    isRunning = false;
+    inputEl.disabled = true;
+
+    const elapsedMinutes = totalTime / 60;
+    const totalTyped = correctWords + wrongWords;
+    const grossWPM = Math.round(totalTyped / elapsedMinutes);
+    const netWPM = Math.max(0, Math.round(correctWords / elapsedMinutes));
+    const accuracy = totalTyped > 0 ? Math.round((correctWords / totalTyped) * 100) : 0;
+
+    document.getElementById("result-date").textContent = "Date: " + new Date().toLocaleDateString();
+    document.getElementById("res-gross").textContent = grossWPM + " WPM";
+    document.getElementById("res-net").textContent = netWPM + " WPM";
+    document.getElementById("res-acc").textContent = accuracy + "%";
+    document.getElementById("res-err").textContent = wrongWords;
+
+    modalEl.style.display = "flex";
+  }
+
+  // Handle Backspace ON/OFF
+  inputEl.addEventListener("keydown", (e) => {
+    if (backspaceEl.value === "off" && e.key === "Backspace") {
+      e.preventDefault();
+    }
+  });
+
+  // Evaluate word on Space or Enter
+  inputEl.addEventListener("input", () => {
+    if (!isRunning && inputEl.value.trim().length > 0) {
+      startTimer();
+    }
+
+    const val = inputEl.value;
+    if (val.endsWith(" ")) {
+      const typedWord = val.trim();
+      if (typedWord.length === 0) {
+        inputEl.value = "";
+        return;
+      }
+
+      const spans = displayEl.querySelectorAll(".word");
+      const targetWord = wordsList[currentIndex];
+
+      if (typedWord === targetWord) {
+        spans[currentIndex].classList.add("correct");
+        correctWords++;
+      } else {
+        spans[currentIndex].classList.add("incorrect");
+        wrongWords++;
+      }
+
+      currentIndex++;
+      inputEl.value = "";
+
+      // Add more text automatically before reaching end
+      if (wordsList.length - currentIndex < 25) {
+        appendWords();
+      }
+
+      updateHighlight();
+      updateLiveStats();
+    }
+  });
+
+  // Event Listeners
+  fontSliderEl.addEventListener("input", () => {
+    const size = fontSliderEl.value;
+    fontValEl.textContent = size;
+    displayEl.style.fontSize = size + "px";
+  });
+
+  difficultyEl.addEventListener("change", resetTest);
+  timeSelectEl.addEventListener("change", resetTest);
+  document.getElementById("restart-btn").addEventListener("click", resetTest);
+  document.getElementById("close-modal").addEventListener("click", resetTest);
+
+  // Initialize on load
+  resetTest();
+</script>
+</body>
+</html>

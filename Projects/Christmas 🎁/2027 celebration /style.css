@@ -1,0 +1,306 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: radial-gradient(circle at bottom, #0b132b 0%, #000000 100%);
+  color: #ffffff;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  user-select: none;
+}
+
+/* --- SOUND TOGGLE BUTTON --- */
+#soundBtn {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 215, 0, 0.6);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+}
+
+/* --- 2026 RED WARNING OVERLAY --- */
+#warning-screen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #3a0000 0%, #000000 90%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  animation: redPulse 0.5s infinite alternate;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+@keyframes redPulse {
+  0% { box-shadow: inset 0 0 40px #ff0000; }
+  100% { box-shadow: inset 0 0 130px #ff0000; }
+}
+
+.warning-badge {
+  background: #ff0000;
+  color: #fff;
+  font-weight: 900;
+  padding: 8px 20px;
+  border-radius: 5px;
+  letter-spacing: 3px;
+  font-size: 1.1rem;
+  margin-bottom: 15px;
+  box-shadow: 0 0 20px #ff0000;
+  animation: blink 0.35s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.old-year {
+  font-size: 6rem;
+  font-weight: 900;
+  color: #ff1e1e;
+  text-shadow: 3px 3px 0px #fff, -3px -3px 0px #00f5d4;
+  letter-spacing: 8px;
+  animation: glitchShake 0.12s infinite;
+}
+
+@keyframes glitchShake {
+  0% { transform: translate(0, 0) skew(0deg); }
+  25% { transform: translate(-4px, 3px) skew(3deg); }
+  50% { transform: translate(4px, -3px) skew(-3deg); }
+  75% { transform: translate(-3px, -2px) skew(2deg); }
+  100% { transform: translate(3px, 2px) skew(-2deg); }
+}
+
+.warning-text {
+  color: #ff9999;
+  font-size: 1.05rem;
+  margin-top: 15px;
+  letter-spacing: 1px;
+  font-family: monospace;
+}
+
+.progress-bar {
+  width: 260px;
+  height: 8px;
+  background: #330000;
+  border: 1px solid #ff0000;
+  border-radius: 10px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #ff0000;
+  box-shadow: 0 0 10px #ff0000;
+  animation: loadDanger 3.3s linear forwards;
+}
+
+@keyframes loadDanger {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+.tap-hint {
+  margin-top: 18px;
+  font-size: 0.8rem;
+  color: #ffd700;
+  opacity: 0.85;
+}
+
+.expose-out {
+  transform: scale(2.6) !important;
+  opacity: 0 !important;
+  filter: brightness(6) blur(12px);
+  pointer-events: none;
+}
+
+/* --- 2027 CELEBRATION SCREEN --- */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.card {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 20px;
+  padding: 28px 22px;
+  width: 92%;
+  max-width: 450px;
+  box-shadow: 0 0 35px rgba(255, 215, 0, 0.25);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card.show {
+  opacity: 1;
+  transform: scale(1);
+  animation: floatCard 3s ease-in-out infinite 0.8s;
+}
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.sender-name {
+  font-size: 1.35rem;
+  font-weight: bold;
+  color: #00f5d4;
+  margin-bottom: 5px;
+  text-shadow: 0 0 10px rgba(0, 245, 212, 0.7);
+}
+
+.wish-subtitle {
+  font-size: 0.95rem;
+  color: #e0e0e0;
+  margin-bottom: 10px;
+}
+
+h1 {
+  font-size: 2.1rem;
+  background: linear-gradient(90deg, #ff007f, #ffd700, #00f5d4, #ff007f);
+  background-size: 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineText 4s linear infinite;
+}
+
+.year {
+  font-size: 3.8rem;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: #ffd700;
+  text-shadow: 0 0 15px #ff9900, 0 0 30px #ff0055;
+  margin: 4px 0 12px;
+}
+
+@keyframes shineText {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* --- COUNTDOWN TIMER STYLING --- */
+.countdown-box {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.time-unit {
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  border-radius: 12px;
+  padding: 8px 10px;
+  min-width: 65px;
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.15);
+}
+
+.time-unit span {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #00f5d4;
+  text-shadow: 0 0 8px rgba(0, 245, 212, 0.6);
+}
+
+.time-unit small {
+  font-size: 0.72rem;
+  color: #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.celebrate-live-msg {
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: #00f5d4;
+  padding: 10px;
+  background: rgba(0, 245, 212, 0.12);
+  border-radius: 12px;
+  border: 1px solid #00f5d4;
+}
+
+.shayari {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #f1f1f1;
+  margin: 12px 0 20px;
+  padding: 0 8px;
+}
+
+.input-box {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+input {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 25px;
+  border: 1px solid #ffd700;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.action-btn {
+  padding: 11px 16px;
+  border-radius: 25px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.btn-create {
+  background: linear-gradient(45deg, #ffd700, #ff8c00);
+  color: #000;
+}
+
+.btn-whatsapp {
+  width: 100%;
+  background: #25D366;
+  color: #fff;
+  font-size: 0.95rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+}
+
+button:active {
+  transform: scale(0.96);
+}

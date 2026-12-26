@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Speed Test</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f6f9;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      color: #222;
+      font-size: 24px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    select, button {
+      padding: 8px 12px;
+      font-size: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+
+    .timer {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .text-display {
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 20px;
+      line-height: 1.8;
+      margin-bottom: 16px;
+      min-height: 110px;
+      color: #111827;
+    }
+
+    .word {
+      display: inline-block;
+      margin-right: 7px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .word.active {
+      background: #fef08a;
+      outline: 2px solid #eab308;
+    }
+
+    .char.correct {
+      color: #16a34a;
+    }
+
+    .char.wrong {
+      color: #dc2626;
+      background: #fee2e2;
+    }
+
+    textarea {
+      width: 100%;
+      font-size: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      resize: none;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Typing Speed Test</h1>
+
+    <div class="controls">
+      <label for="duration">Timer:</label>
+      <select id="duration">
+        <option value="1" selected>1 Minute</option>
+        <option value="2">2 Minutes</option>
+        <option value="3">3 Minutes</option>
+        <option value="4">4 Minutes</option>
+        <option value="5">5 Minutes</option>
+        <option value="6">6 Minutes</option>
+        <option value="7">7 Minutes</option>
+        <option value="8">8 Minutes</option>
+        <option value="9">9 Minutes</option>
+        <option value="10">10 Minutes</option>
+      </select>
+      <div class="timer">Time Left: <span id="time">01:00</span></div>
+      <button type="button" id="restart-btn">Restart</button>
+    </div>
+
+    <div id="text-display" class="text-display"></div>
+
+    <textarea
+      id="input-box"
+      placeholder="Yahan type karna shuru karein..."
+      rows="4"
+    ></textarea>
+
+    <div id="result-box" class="result-box hidden">
+      <h2>Test Result</h2>
+      <p><strong>Typing Speed (WPM):</strong> <span id="wpm">0</span></p>
+      <p><strong>Errors (Mistakes):</strong> <span id="errors">0</span></p>
+      <p><strong>Accuracy:</strong> <span id="accuracy">0%</span></p>
+    </div>
+  </div>
+
+  <script>
+    const paragraphs = [
+      "Practice makes a man perfect when you stay consistent every single day. Typing fast with high accuracy takes focus, relaxed fingers, and steady rhythm.",
+      "Technology changes rapidly and learning new skills opens many doors. Keep building small projects to understand how web pages work in real time.",
+      "A good keyboard habit helps you write emails, code, and notes much faster. Always watch the target text carefully instead of looking down at the keys."
+    ];
+
+    const durationSelect = document.getElementById("duration");
+    const timeEl = document.getElementById("time");
+    const restartBtn = document.getElementById("restart-btn");
+    const textDisplay = document.getElementById("text-display");
+    const inputBox = document.getElementById("input-box");
+    const resultBox = document.getElementById("result-box");
+    const wpmEl = document.getElementById("wpm");
+    const errorsEl = document.getElementById("errors");
+    const accuracyEl = document.getElementById("accuracy");
+
+    let totalSeconds = 60;
+    let remainingSeconds = 60;
+    let timerInterval = null;
+    let isRunning = false;
+    let totalErrors = 0;
+    let correctChars = 0;
+    let typedChars = 0;
+
+    function formatTime(sec) {
+      const mins = Math.floor(sec / 60);
+      const secs = sec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function loadText() {
+      const randomPara = paragraphs[Math.floor(Math.random() * paragraphs.length)];
+      const words = randomPara.split(" ");
+      textDisplay.innerHTML = "";
+
+      words.forEach((word, wIdx) => {
+        const wordSpan = document.createElement("span");
+        wordSpan.className = wIdx === 0 ? "word active" : "word";
+
+        for (let i = 0; i < word.length; i++) {
+          const charSpan = document.createElement("span");
+          charSpan.className = "char";
+          charSpan.textContent = word[i];
+          wordSpan.appendChild(charSpan);
+        }
+
+        textDisplay.appendChild(wordSpan);
+      });
+    }
+
+    function resetTest() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      totalErrors = 0;
+      correctChars = 0;
+      typedChars = 0;
+
+      const minutes = parseInt(durationSelect.value, 10);
+      totalSeconds = minutes * 60;
+      remainingSeconds = totalSeconds;
+      timeEl.textContent = formatTime(remainingSeconds);
+
+      inputBox.value = "";
+      inputBox.disabled = false;
+      resultBox.classList.add("hidden");
+      loadText();
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        timeEl.textContent = formatTime(remainingSeconds);
+
+        if (remainingSeconds <= 0) {
+          finishTest();
+        }
+      }, 1000);
+    }
+
+    function finishTest() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      inputBox.disabled = true;
+
+      const elapsedMinutes = Math.max((totalSeconds - remainingSeconds) / 60, 1 / 60);
+      const wpm = Math.round((correctChars / 5) / elapsedMinutes);
+      const accuracy = typedChars > 0
+        ? Math.max(0, Math.round(((typedChars - totalErrors) / typedChars) * 100))
+        : 0;
+
+      wpmEl.textContent = wpm;
+      errorsEl.textContent = totalErrors;
+      accuracyEl.textContent = `${accuracy}%`;
+      resultBox.classList.remove("hidden");
+    }
+
+    function updateHighlight() {
+      const wordSpans = textDisplay.querySelectorAll(".word");
+      const typedValue = inputBox.value;
+      const typedWords = typedValue.split(" ");
+      const activeIdx = Math.min(typedWords.length - 1, wordSpans.length - 1);
+
+      let errorsCount = 0;
+
+      wordSpans.forEach((wSpan, idx) => {
+        wSpan.classList.toggle("active", idx === activeIdx);
+        const charSpans = wSpan.querySelectorAll(".char");
+        const currentTypedWord = typedWords[idx] || "";
+
+        charSpans.forEach((cSpan, cIdx) => {
+          cSpan.classList.remove("correct", "wrong");
+          if (idx < typedWords.length && cIdx < currentTypedWord.length) {
+            if (currentTypedWord[cIdx] === cSpan.textContent) {
+              cSpan.classList.add("correct");
+            } else {
+              cSpan.classList.add("wrong");
+              errorsCount++;
+            }
+          }
+        });
+      });
+
+      totalErrors = errorsCount;
+      typedChars = typedValue.replace(/\s+/g, "").length;
+      correctChars = Math.max(0, typedChars - totalErrors);
+    }
+
+    inputBox.addEventListener("input", () => {
+      if (!isRunning && inputBox.value.trim().length > 0) {
+        startTimer();
+      }
+      updateHighlight();
+    });
+
+    durationSelect.addEventListener("change", resetTest);
+    restartBtn.addEventListener("click", resetTest);
+
+    window.addEventListener("DOMContentLoaded", resetTest);
+    resetTest();
+  </script>
+</body>
+</html>

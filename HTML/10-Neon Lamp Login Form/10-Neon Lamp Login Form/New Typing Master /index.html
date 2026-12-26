@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Speed Test &amp; Game (English &amp; Hindi)</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    #paraSel, #fontSel {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .box {
+    padding: 12px;
+  }
+  .row, .group {
+    width: 100%;
+  }
+  #paraSel {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+  #langSel, #dur, #fontSel {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .display {
+    height: 120px;
+    padding: 10px;
+  }
+  #inBox {
+    rows: 2;
+    font-size: 16px;
+  }
+}
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.res-item {
+  background: #ffffff;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #d1fae5;
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  word-break: break-word;
+}
+
+@media (max-width: 480px) {
+  .res-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .res-item {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+  .res-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .res-header .group {
+    width: 100%;
+  }
+  .res-header button {
+    flex: 1;
+  }
+  .student-field {
+    min-width: 100%;
+  }
+}
+.student-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #d1fae5;
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+.student-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.student-field label {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.student-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+}
+
+@media (max-width: 600px) {
+  .student-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 8px;
+  }
+  .student-field {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .student-field input {
+    width: 100%;
+    height: 34px;
+    font-size: 14px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Typing Master (English &amp; Hindi)</h1>
+
+    <div class="mode-switch no-print">
+      <button type="button" id="practiceModeBtn" class="mode-btn active">Typing Practice</button>
+      <button type="button" id="gameModeBtn" class="mode-btn">Typing Game</button>
+    </div>
+
+    <div id="practiceSection">
+      <div class="row">
+        <div class="group">
+          <select id="langSel" title="Language (Alt+L)">
+            <option value="en" selected>English</option>
+            <option value="hi">Hindi</option>
+          </select>
+          <select id="paraSel" title="Choose Paragraph (Alt+N)"></select>
+          <select id="dur" title="Timer">
+            <option value="free">Free Time</option>
+            <option value="1" selected>1 Min</option>
+            <option value="2">2 Min</option>
+            <option value="3">3 Min</option>
+            <option value="4">4 Min</option>
+            <option value="5">5 Min</option>
+            <option value="6">6 Min</option>
+            <option value="7">7 Min</option>
+            <option value="8">8 Min</option>
+            <option value="9">9 Min</option>
+            <option value="10">10 Min</option>
+            <option value="custom">Custom Time</option>
+          </select>
+          <span id="customTimeBox" class="group hidden">
+            <input type="number" id="customMinIn" min="1" max="120" value="15" />
+            <button type="button" id="setCustomTimeBtn">Set</button>
+          </span>
+        </div>
+        <div class="group">
+          <button type="button" id="custToggle" class="sec" title="Alt+C">Custom Text</button>
+          <button type="button" id="finishBtn" class="on" title="Ctrl+Enter">Finish Test</button>
+          <button type="button" id="restBtn" title="Esc ya Alt+R">Restart</button>
+        </div>
+      </div>
+
+      <div class="row sub">
+        <div class="group">
+          <label for="fontSel"><b>Font:</b></label>
+          <select id="fontSel" title="Choose Font"></select>
+          <label for="fSlider"><b>Size:</b></label>
+          <input type="range" id="fSlider" min="14" max="32" value="20" />
+          <span id="fVal">20px</span>
+                  <label for="hSlider"><b>Box Height:</b></label>
+        <input type="range" id="hSlider" min="90" max="320" value="150" />
+        <span id="hVal">150px</span>
+        </div>
+        <div class="group">
+          <button type="button" id="shortcutBtn" class="sec" title="Alt+S">Shortcuts</button>
+          <button type="button" id="bsBtn" class="off" title="Alt+B">Backspace: OFF</button>
+        </div>
+      </div>
+
+      <div id="shortcutBar" class="shortcut-bar hidden">
+        <b>Keyboard Shortcuts:</b>
+        <span><kbd>Esc</kbd> / <kbd>Alt+R</kbd> Restart</span>
+        <span><kbd>Ctrl+Enter</kbd> Finish</span>
+        <span><kbd>Alt+B</kbd> Backspace</span>
+        <span><kbd>Alt+N</kbd> Next Para</span>
+        <span><kbd>Alt+L</kbd> Eng/Hindi</span>
+        <span><kbd>Alt+C</kbd> Custom Text</span>
+        <span><kbd>Alt+S</kbd> Shortcuts</span>
+      </div>
+
+      <div class="stats">
+        <div>Time: <span id="time">01:00</span></div>
+        <div>Gross WPM: <span id="lGross">0</span></div>
+        <div>Net WPM: <span id="lWpm">0</span></div>
+        <div>Errors: <span id="lErr" class="err">0</span></div>
+        <div>Accuracy: <span id="lAcc">100%</span></div>
+      </div>
+
+      <div id="custBox" class="custom hidden">
+        <b>Apna English ya Hindi Paragraph Yahan Paste Karein:</b>
+        <textarea id="custIn" placeholder="Yahan English ya Hindi paragraph paste karein..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+        <button type="button" id="custApply">Set Paragraph</button>
+      </div>
+
+      <div id="paraMetaBar" class="para-meta"></div>
+      <div id="disp" class="display"></div>
+
+      <textarea id="inBox" placeholder="Yahan type karna shuru karein..." rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-gramm="false"></textarea>
+
+      <div id="resBox" class="result hidden">
+        <div class="res-header">
+          <h2>Final Test Result</h2>
+          <div class="group no-print">
+            <button type="button" id="copyResBtn" class="sec">Copy Result</button>
+            <button type="button" id="printResBtn">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="student-row">
+          <div class="student-field">
+            <label for="studentNameIn"><b>Student Name:</b></label>
+            <input type="text" id="studentNameIn" placeholder="Apna naam likhein..." autocomplete="off" />
+          </div>
+          <div class="student-field">
+            <label for="testDateIn"><b>Date:</b></label>
+            <input type="date" id="testDateIn" />
+          </div>
+        </div>
+
+        <div class="res-grid">
+          <div class="res-item"><b>Gross Speed:</b> <span id="fGross">0</span> WPM</div>
+          <div class="res-item"><b>Net Speed:</b> <span id="fWpm">0</span> WPM</div>
+          <div class="res-item"><b>Accuracy:</b> <span id="fAcc">0%</span></div>
+          <div class="res-item"><b>Char Errors:</b> <span id="fErr" class="err">0</span></div>
+          <div class="res-item"><b>Correct Words:</b> <span id="fOkW" class="ok">0</span></div>
+          <div class="res-item"><b>Wrong Words:</b> <span id="fBadW" class="err">0</span></div>
+        </div>
+
+        <div id="mistakeBox" class="mistake-box hidden">
+          <h3>Galat Likhe Gaye Shabd (Typed =&gt; Sahi Shabd):</h3>
+          <div id="mistakeList" class="mistake-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="gameSection" class="hidden">
+      <div class="stats">
+        <div>Score: <span id="gScore">0</span></div>
+        <div>Best: <span id="gBest">0</span></div>
+        <div>Level: <span id="gLevel">1</span></div>
+        <div>Lives: <span id="gLives">❤️❤️❤️</span></div>
+        <div>
+          <select id="gLang">
+            <option value="en" selected>English Words</option>
+            <option value="hi">Hindi Words</option>
+          </select>
+        </div>
+        <button type="button" id="gSoundBtn" class="on">Sound: ON</button>
+        <button type="button" id="gStartBtn" class="on">Start Game</button>
+      </div>
+
+      <div id="gameArena" class="game-arena">
+        <div id="gMsg" class="game-msg">Start Game dabayein aur girte hue words ko type karein!</div>
+      </div>
+
+      <input type="text" id="gInput" class="game-input" placeholder="Girte hue word ko yahan type karein..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled />
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

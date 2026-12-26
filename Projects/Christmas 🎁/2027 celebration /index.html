@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bye 2026 - Welcome 2027!</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <button id="soundBtn" onclick="toggleSound()">🔇 Sound ON Karein</button>
+
+  <!-- STEP 1: 2026 RED WARNING SCREEN -->
+  <div id="warning-screen">
+    <div class="warning-badge">⚠️ SYSTEM WARNING ⚠️</div>
+    <div class="old-year">2026</div>
+    <div class="warning-text" id="warningStatus">2026 EXPIRED! DELETING OLD MEMORIES...</div>
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+    <div class="tap-hint">(Awaaz ke liye screen par kahin bhi tap karein)</div>
+  </div>
+
+  <!-- STEP 2: 2027 CELEBRATION -->
+  <canvas id="fireworksCanvas"></canvas>
+
+  <div class="card" id="celebrationCard">
+    <div class="sender-name" id="displaySender">Aapke Dost</div>
+    <div class="wish-subtitle">ki taraf se aapko aur aapke parivar ko</div>
+    
+    <h1>HAPPY NEW YEAR</h1>
+    <div class="year">2027</div>
+
+    <!-- LIVE COUNTDOWN TIMER -->
+    <div class="countdown-box" id="countdownBox">
+      <div class="time-unit">
+        <span id="days">00</span>
+        <small>Din</small>
+      </div>
+      <div class="time-unit">
+        <span id="hours">00</span>
+        <small>Ghante</small>
+      </div>
+      <div class="time-unit">
+        <span id="minutes">00</span>
+        <small>Minute</small>
+      </div>
+      <div class="time-unit">
+        <span id="seconds">00</span>
+        <small>Second</small>
+      </div>
+    </div>
+
+    <p class="shayari">
+      "Beete saal 2026 ko alvida kehte hain,<br>
+      Naye saal 2027 ka dil se swagat karte hain,<br>
+      Aapko naya saal mubarak ho dher saari khushiyon ke saath!"
+    </p>
+
+    <div class="input-box">
+      <input type="text" id="nameInput" placeholder="Apna naam yahan likhein...">
+      <button class="action-btn btn-create" onclick="updateName()">Dekhein</button>
+    </div>
+
+    <button class="action-btn btn-whatsapp" onclick="shareOnWhatsApp()">
+      📲 WhatsApp par Share Karein
+    </button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

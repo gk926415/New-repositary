@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypingMaster 12 Pro - Keyboard & Sound Edition</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <h2>TypingMaster <span>12</span></h2>
+            <small style="opacity:0.8;">Touch Typing Tutor</small>
+        </div>
+        <ul class="nav-links">
+            <li class="active" onclick="switchTab('test-section', this)">⏱️ Typing Test</li>
+            <li onclick="switchTab('course-section', this)">📚 Touch Typing Course</li>
+            <li onclick="switchTab('game-section', this)">🎮 Word Drop Game</li>
+            <li onclick="switchTab('result-section', this)">🏆 Result & Certificate</li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- 1. TYPING TEST SECTION -->
+        <div id="test-section" class="section active">
+            <h1 class="section-title">Typing Speed Test</h1>
+
+            <div class="controls-bar">
+                <div class="control-group">
+                    <label>Time:</label>
+                    <select id="time-select" onchange="resetTest()">
+                        <option value="60">1 Minute</option>
+                        <option value="120">2 Minutes</option>
+                        <option value="300">5 Minutes</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Level:</label>
+                    <select id="level-select" onchange="resetTest()">
+                        <option value="normal">Normal</option>
+                        <option value="hard">Hard</option>
+                        <option value="veryhard">Very Hard</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Font:</label>
+                    <input type="range" id="font-slider" min="16" max="30" value="20" oninput="changeFontSize(this.value)">
+                </div>
+
+                <div class="control-group">
+                    <input type="checkbox" id="backspace-toggle" checked>
+                    <label>Backspace</label>
+                </div>
+
+                <div class="control-group">
+                    <input type="checkbox" id="sound-toggle" checked>
+                    <label>🔊 Sound FX</label>
+                </div>
+
+                <div class="control-group">
+                    <input type="checkbox" id="keyboard-toggle" checked onchange="toggleKeyboard(this.checked)">
+                    <label>⌨️ Keyboard</label>
+                </div>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-box"><h3 id="timer-display">60s</h3><p>Time Left</p></div>
+                <div class="stat-box"><h3 id="wpm-display">0</h3><p>Net WPM</p></div>
+                <div class="stat-box"><h3 id="accuracy-display">100%</h3><p>Accuracy</p></div>
+                <div class="stat-box"><h3 id="correct-display">0</h3><p>Correct</p></div>
+                <div class="stat-box"><h3 id="wrong-display">0</h3><p>Wrong</p></div>
+            </div>
+
+            <div class="paragraph-box" id="paragraph-display"></div>
+
+            <input type="text" id="typing-input" class="typing-input" placeholder="Click here and start typing..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+            <!-- On-Screen Virtual Keyboard -->
+            <div class="keyboard-wrapper" id="virtual-keyboard">
+                <div class="kb-row">
+                    <div class="key" data-key="`">`</div>
+                    <div class="key" data-key="1">1</div>
+                    <div class="key" data-key="2">2</div>
+                    <div class="key" data-key="3">3</div>
+                    <div class="key" data-key="4">4</div>
+                    <div class="key" data-key="5">5</div>
+                    <div class="key" data-key="6">6</div>
+                    <div class="key" data-key="7">7</div>
+                    <div class="key" data-key="8">8</div>
+                    <div class="key" data-key="9">9</div>
+                    <div class="key" data-key="0">0</div>
+                    <div class="key" data-key="-">-</div>
+                    <div class="key" data-key="=">=</div>
+                    <div class="key wide-2" data-key="backspace">Bksp</div>
+                </div>
+                <div class="kb-row">
+                    <div class="key wide-1" data-key="tab">Tab</div>
+                    <div class="key" data-key="q">Q</div>
+                    <div class="key" data-key="w">W</div>
+                    <div class="key" data-key="e">E</div>
+                    <div class="key" data-key="r">R</div>
+                    <div class="key" data-key="t">T</div>
+                    <div class="key" data-key="y">Y</div>
+                    <div class="key" data-key="u">U</div>
+                    <div class="key" data-key="i">I</div>
+                    <div class="key" data-key="o">O</div>
+                    <div class="key" data-key="p">P</div>
+                    <div class="key" data-key="[">[</div>
+                    <div class="key" data-key="]">]</div>
+                    <div class="key" data-key="\">\</div>
+                </div>
+                <div class="kb-row">
+                    <div class="key wide-2" data-key="capslock">Caps</div>
+                    <div class="key" data-key="a">A</div>
+                    <div class="key" data-key="s">S</div>
+                    <div class="key" data-key="d">D</div>
+                    <div class="key home-bump" data-key="f">F</div>
+                    <div class="key" data-key="g">G</div>
+                    <div class="key" data-key="h">H</div>
+                    <div class="key home-bump" data-key="j">J</div>
+                    <div class="key" data-key="k">K</div>
+                    <div class="key" data-key="l">L</div>
+                    <div class="key" data-key=";">;</div>
+                    <div class="key" data-key="'">'</div>
+                    <div class="key wide-2" data-key="enter">Enter</div>
+                </div>
+                <div class="kb-row">
+                    <div class="key wide-3" data-key="shift">Shift</div>
+                    <div class="key" data-key="z">Z</div>
+                    <div class="key" data-key="x">X</div>
+                    <div class="key" data-key="c">C</div>
+                    <div class="key" data-key="v">V</div>
+                    <div class="key" data-key="b">B</div>
+                    <div class="key" data-key="n">N</div>
+                    <div class="key" data-key="m">M</div>
+                    <div class="key" data-key=",">,</div>
+                    <div class="key" data-key=".">.</div>
+                    <div class="key" data-key="/">/</div>
+                    <div class="key wide-3" data-key="shift">Shift</div>
+                </div>
+                <div class="kb-row">
+                    <div class="key wide-1" data-key="control">Ctrl</div>
+                    <div class="key wide-1" data-key="alt">Alt</div>
+                    <div class="key space" data-key=" ">SPACE</div>
+                    <div class="key wide-1" data-key="alt">Alt</div>
+                    <div class="key wide-1" data-key="control">Ctrl</div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" onclick="resetTest()">🔄 Restart Test</button>
+                <button class="btn-danger" onclick="finishTest()">⏹️ Finish & View Result</button>
+            </div>
+        </div>
+
+        <!-- 2. TOUCH TYPING COURSE SECTION -->
+        <div id="course-section" class="section">
+            <h1 class="section-title">Touch Typing Course (Lessons)</h1>
+            <div class="lesson-cards">
+                <div class="lesson-card" onclick="loadLesson('asdf jkl; asdf jkl; dad sad lad fall all ask flask salad')">
+                    <h3>Lesson 1: Home Row</h3>
+                    <p>Keys: A S D F - J K L ;</p>
+                </div>
+                <div class="lesson-card" onclick="loadLesson('qwer uiop qwer uiop tree free wire power tower quite write')">
+                    <h3>Lesson 2: Top Row</h3>
+                    <p>Keys: Q W E R - U I O P</p>
+                </div>
+                <div class="lesson-card" onclick="loadLesson('zxcv bnm, zxcv bnm, zoom cave moon voice common brave')">
+                    <h3>Lesson 3: Bottom Row</h3>
+                    <p>Keys: Z X C V - B N M ,</p>
+                </div>
+                <div class="lesson-card" onclick="loadLesson('1234 5678 9012 2026 100% 500 9876 4321 1024 7860')">
+                    <h3>Lesson 4: Number Row</h3>
+                    <p>Keys: 1 2 3 4 5 6 7 8 9 0</p>
+                </div>
+            </div>
+
+            <div class="paragraph-box" id="lesson-display" style="height:120px;">Select a lesson above to begin practice...</div>
+            <input type="text" id="lesson-input" class="typing-input" placeholder="Type the lesson words here..." disabled>
+        </div>
+
+        <!-- 3. WORD DROP GAME SECTION -->
+        <div id="game-section" class="section">
+            <h1 class="section-title">Word Drop Game</h1>
+            <div class="controls-bar">
+                <button class="btn-success" onclick="startGame()">▶️ Start Game</button>
+                <button class="btn-danger" onclick="stopGame()">⏹️ Stop Game</button>
+                <div style="font-size:18px; font-weight:bold; margin-left:auto;">Score: <span id="game-score">0</span></div>
+            </div>
+            <div id="game-canvas"></div>
+            <input type="text" id="game-input" class="typing-input" placeholder="Type falling words before they hit bottom...">
+        </div>
+
+        <!-- 4. RESULT CERTIFICATE SECTION -->
+        <div id="result-section" class="section">
+            <h1 class="section-title">Performance Certificate</h1>
+            <div class="controls-bar">
+                <div class="control-group">
+                    <label>Student Name:</label>
+                    <input type="text" id="student-name" placeholder="Enter your name" oninput="updateCertificate()">
+                </div>
+                <div class="control-group">
+                    <label>Date:</label>
+                    <input type="date" id="cert-date" onchange="updateCertificate()">
+                </div>
+                <button class="btn-primary" onclick="window.print()">🖨️ Print Certificate</button>
+            </div>
+
+            <div id="printable-certificate" class="certificate-box">
+                <h2>CERTIFICATE OF TYPING PROFICIENCY</h2>
+                <p>This is to certify that</p>
+                <h1 id="cert-name-display" style="margin:15px 0; color:#ff9800; font-size:32px;">[Student Name]</h1>
+                <p>has successfully completed the TypingMaster 12 Speed Assessment on <strong id="cert-date-display">Today</strong>.</p>
+                <div class="cert-details">
+                    <div>Speed: <span id="cert-wpm">0</span> WPM</div>
+                    <div>Accuracy: <span id="cert-acc">100%</span></div>
+                    <div>Correct Words: <span id="cert-correct">0</span></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

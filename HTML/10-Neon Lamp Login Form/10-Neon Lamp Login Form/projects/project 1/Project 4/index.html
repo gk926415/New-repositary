@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Speed Test</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Typing Speed Test</h1>
+
+    <div class="controls">
+      <label for="duration">Timer (Minutes):</label>
+      <select id="duration">
+        <option value="1" selected>1 Minute</option>
+        <option value="2">2 Minutes</option>
+        <option value="3">3 Minutes</option>
+        <option value="4">4 Minutes</option>
+        <option value="5">5 Minutes</option>
+        <option value="6">6 Minutes</option>
+        <option value="7">7 Minutes</option>
+        <option value="8">8 Minutes</option>
+        <option value="9">9 Minutes</option>
+        <option value="10">10 Minutes</option>
+      </select>
+      <div class="timer">Time Left: <span id="time">01:00</span></div>
+      <button id="restart-btn">Restart</button>
+    </div>
+
+    <div id="text-display" class="text-display"></div>
+
+    <textarea
+      id="input-box"
+      placeholder="Yahan type karna shuru karein... (Timer apne aap start ho jayega)"
+      rows="4"
+    ></textarea>
+
+    <div id="result-box" class="result-box hidden">
+      <h2>Test Result</h2>
+      <p><strong>Typing Speed (WPM):</strong> <span id="wpm">0</span></p>
+      <p><strong>Errors (Mistakes):</strong> <span id="errors">0</span></p>
+      <p><strong>Accuracy:</strong> <span id="accuracy">0%</span></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
