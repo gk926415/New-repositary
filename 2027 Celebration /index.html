@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Login - Happy New Year 2027</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ================= LOGIN SECTION ================= -->
+    <div id="login-section">
+        <div class="login-box" id="login-card">
+            <div class="sender-alert" id="login-sender-hint"></div>
+            <h2>✨ VIP ACCESS ✨</h2>
+            <p>Enter your secret ID & Password to unlock 2027</p>
+
+            <!-- LOGIN PAGE NEW YEAR 2027 COUNTDOWN -->
+            <div class="login-countdown-box" id="login-countdown-box">
+                <div class="login-countdown-title">⏳ नववर्ष 2027 के आगमन में शेष समय:</div>
+                <div class="login-cd-grid">
+                    <div class="login-time-item">
+                        <span id="login-cd-days">00</span>
+                        <small>दिन</small>
+                    </div>
+                    <div class="login-time-item">
+                        <span id="login-cd-hours">00</span>
+                        <small>घंटे</small>
+                    </div>
+                    <div class="login-time-item">
+                        <span id="login-cd-mins">00</span>
+                        <small>मिनट</small>
+                    </div>
+                    <div class="login-time-item">
+                        <span id="login-cd-secs">00</span>
+                        <small>सेकंड</small>
+                    </div>
+                </div>
+            </div>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="userId">USER ID</label>
+                    <input type="text" id="userId" placeholder="Enter ID..." required autocomplete="off">
+                </div>
+                
+                <div class="input-group">
+                    <label for="userPass">PASSWORD</label>
+                    <input type="password" id="userPass" placeholder="Enter Password..." required>
+                    <span class="toggle-pass" onclick="togglePassword()">👁️</span>
+                </div>
+                
+                <button type="submit" class="login-btn">UNLOCK CELEBRATION 🚀</button>
+                <div id="error-msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= CELEBRATION SECTION ================= -->
+    <div id="celebration-section">
+        <canvas id="fireworksCanvas"></canvas>
+
+        <!-- TOP LEFT & RIGHT HINDI NEW YEAR WISHES -->
+        <div class="top-wishes-bar">
+            <div class="wish-card wish-left">
+                <span>✨ नववर्ष 2027 शुभकामना</span>
+                "नववर्ष 2027 की हार्दिक शुभकामनाएँ! यह नया साल आपके जीवन में अपार खुशियाँ, उत्तम स्वास्थ्य और सफलता लेकर आए।"
+            </div>
+            <div class="wish-card wish-right">
+                <span>🥂 मंगलमय नववर्ष 2027</span>
+                "नया सवेरा, नई किरण के साथ, नया दिन एक प्यारी सी मुस्कान के साथ, आपको नववर्ष 2027 मुबारक हो!"
+            </div>
+        </div>
+        
+        <div class="celebration-content">
+            <!-- Sender Name Banner -->
+            <div class="sender-banner" id="sender-banner">
+                🎉 की तरफ से खास शुभकामनाएँ: <span id="display-sender-name"></span> 🎉
+            </div>
+
+            <div class="sub-greeting">✨ एक नई शुरुआत का स्वागत ✨</div>
+            <h1 class="main-title">HAPPY NEW YEAR</h1>
+            <div class="year-text">2027</div>
+            <div class="tap-hint">🎇 स्क्रीन पर कहीं भी क्लिक/टच करें आतिशबाजी के लिए! 🎇</div>
+
+            <!-- LIVE NEW YEAR 2027 COUNTDOWN TIMER -->
+            <div class="ny-countdown-wrapper" id="ny-countdown-wrapper">
+                <div class="ny-countdown-label">⏳ नववर्ष 2027 के आगमन में शेष समय:</div>
+                <div class="ny-countdown">
+                    <div class="time-box">
+                        <span id="cd-days">00</span>
+                        <small>दिन (Days)</small>
+                    </div>
+                    <div class="time-box">
+                        <span id="cd-hours">00</span>
+                        <small>घंटे (Hours)</small>
+                    </div>
+                    <div class="time-box">
+                        <span id="cd-mins">00</span>
+                        <small>मिनट (Mins)</small>
+                    </div>
+                    <div class="time-box">
+                        <span id="cd-secs">00</span>
+                        <small>सेकंड (Secs)</small>
+                    </div>
+                </div>
+            </div>
+
+            <p class="wish-message">
+                नववर्ष 2027 आपके और आपके परिवार के जीवन में सुख, शांति, समृद्धि और ढेर सारी खुशियाँ लेकर आए। आपको और आपके अपनों को नए साल की हार्दिक शुभकामनाएँ! 🥂🎆
+            </p>
+
+            <!-- WhatsApp Share Box -->
+            <div class="share-box">
+                <p>अपने नाम के साथ दोस्तों को WhatsApp पर शुभकामनाएँ भेजें 👇</p>
+                <div class="share-controls">
+                    <input type="text" id="senderNameInput" placeholder="अपना नाम लिखें..." maxlength="25">
+                    <button class="whatsapp-btn" onclick="shareOnWhatsApp()">📲 Share on WhatsApp</button>
+                </div>
+            </div>
+
+            <!-- Play/Pause Music & Lock Buttons -->
+            <div class="action-buttons">
+                <button class="music-toggle-btn" id="music-toggle-btn" onclick="toggleMusic()">🔊 Pause Music</button>
+                <button class="logout-btn" onclick="logout()">Lock Now 🔒</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
