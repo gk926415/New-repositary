@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+ <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Typing Master Pro</title>
   <style>
@@ -514,6 +514,7 @@
               <option value="easy">Easy</option>
               <option value="medium">Medium</option>
               <option value="hard">Hard</option>
+              <option value="en">English Special (Very Hard)</option>
               <option value="custom">Custom Paragraph</option>
             </select>
           </div>
@@ -643,7 +644,8 @@
       </section>
     </div>
   </div>
-
+<script src="script.js">
+</script>
 <script>
 const PARAGRAPH_BANK = {
   saved8: [
@@ -678,7 +680,9 @@ const PARAGRAPH_BANK = {
     { title: "Hard 5: Analytical Scrutiny", text: "Juxtaposing theoretical frameworks against empirical observations often reveals subtle discrepancies requiring rigorous analytical scrutiny." }
   ]
 };
-
+if (typeof data !== "undefined" && data.en) {
+    PARAGRAPH_BANK.en = data.en;
+}
 function applyScreenFit() {
   const wrapper = document.getElementById("scaleWrapper");
   if (!wrapper) return;

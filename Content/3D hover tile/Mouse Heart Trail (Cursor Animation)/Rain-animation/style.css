@@ -1,0 +1,17 @@
+body {
+  margin: 0;
+  height: 100vh;
+  background: #0d1b2a;
+  overflow: hidden;
+}
+i {
+  position: absolute;
+  width: 2px;
+  height: 60px;
+  background: linear-gradient(transparent, #00b4d8);
+  animation: rain linear infinite;
+}
+@keyframes rain {
+  0% { transform: translateY(-100px); }
+  100% { transform: translateY(100vh); }
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newspaper Match-Cut Animation</title>
+<style>
+  @import url('https://googleapis.com');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: sans-serif;
+    overflow: hidden;
+  }
+
+  /* 9:16 Reels/Shorts Frame */
+  .reel-container {
+    width: 360px;
+    height: 640px;
+    background-color: #f4efe6; /* Vintage Paper Color */
+    background-image: radial-gradient(#d8d0c1 1px, transparent 0);
+    background-size: 20px 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+  }
+
+  /* Paper Vignette & Shadow Effect */
+  .reel-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 60px rgba(60, 45, 25, 0.35);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Newspaper Text Block */
+  .newspaper-sheet {
+    width: 140%;
+    padding: 20px;
+    color: #1c1b18;
+    font-family: 'Newsreader', 'Playfair Display', Georgia, serif;
+    text-align: center;
+    user-select: none;
+    transition: transform 0.05s ease-out;
+  }
+
+  .faded-text {
+    font-size: 16px;
+    line-height: 1.8;
+    opacity: 0.35;
+    filter: blur(0.6px);
+    margin: 12px 0;
+    border-top: 1px solid rgba(0,0,0,0.15);
+    border-bottom: 1px solid rgba(0,0,0,0.15);
+    padding: 8px 0;
+  }
+
+  .main-line {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 16px 0;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+  }
+
+  /* Yellow Marker Highlight */
+  .highlight {
+    background: linear-gradient(104deg, rgba(255, 230, 0, 0) 0.9%, rgba(255, 230, 0, 1) 2.4%, rgba(255, 230, 0, 0.85) 5.8%, rgba(255, 230, 0, 0.95) 93%, rgba(255, 230, 0, 0.7) 98%);
+    padding: 2px 10px;
+    border-radius: 4px;
+    color: #000;
+    box-shadow: 0 2px 8px rgba(255, 220, 0, 0.4);
+    display: inline-block;
+  }
+
+  /* Controls Panel (Hide before screen recording) */
+  .controls {
+    margin-top: 15px;
+    display: flex;
+    gap: 8px;
+    z-index: 20;
+  }
+
+  input, button {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+    outline: none;
+  }
+
+  input {
+    background: #222;
+    color: #fff;
+    border: 1px solid #444;
+    width: 140px;
+  }
+
+  button {
+    background: #ffe600;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #ffd000;
+  }
+</style>
+</head>
+<body>
+
+  <div class="reel-container" id="captureArea">
+    <div class="newspaper-sheet" id="sheet">
+      <div class="faded-text" id="topText">
+        Nobody was charged but several people were deeply embarrassed. The chairman called it unprecedented. It had happened twice before.
+      </div>
+      
+      <div class="main-line" id="mainLine">
+        <!-- Dynamic Content Here -->
+      </div>
+
+      <div class="faded-text" id="bottomText">
+        Which surprised everyone, including the board. Three people clapped briefly and then looked around to see if anyone else was joining in.
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="wordInput" value="Coding" placeholder="Enter word...">
+    <button onclick="togglePlay()" id="playBtn">Pause</button>
+    <button onclick="hideControls()">Hide UI</button>
+  </div>
+
+<script>
+  const snippets = [
+    { before: 'Her publicist says "', after: ' is the future"', top: 'The investigation is ongoing, apparently without a clear timeline.', bottom: 'Official confirmed the smell but not the source. The report is missing.' },
+    { before: 'Experts called the situation "', after: ' revolution"', top: 'City council voted 4-3 to table the issue indefinitely.', bottom: 'A van was seen leaving at dawn. Nobody mentioned this until now.' },
+    { before: 'Nobody noticed until ', after: ' changed everything.', top: 'Police arrived three hours later after multiple complaints.', bottom: 'CCTV captured some of it, though the angle was unhelpful.' },
+    { before: 'Sources say they want ', after: ' to return soon.', top: 'The email was sent to everyone, including the interns.', bottom: 'He was asked to return the trophy. He kept the receipt instead.' },
+    { before: 'Governor: "', after: ' is not my hobby"', top: 'It turns out the license had expired in 2019.', bottom: 'An expert was consulted, though they disagreed on the basics.' },
+    { before: 'The app was updated. "', after: '," confirms CEO.', top: 'The mayor denied everything and then left the building.', bottom: 'One reporter stood outside for four hours waiting for a comment.' }
+  ];
+
+  const mainLine = document.getElementById('mainLine');
+  const topText = document.getElementById('topText');
+  const bottomText = document.getElementById('bottomText');
+  const wordInput = document.getElementById('wordInput');
+  const sheet = document.getElementById('sheet');
+
+  let index = 0;
+  let isPlaying = true;
+  let interval;
+
+  function updateFrame() {
+    const keyword = wordInput.value.trim() || "Coding";
+    const item = snippets[index];
+
+    // Update texts
+    topText.textContent = item.top;
+    bottomText.textContent = item.bottom;
+    mainLine.innerHTML = `${item.before}<span class="highlight">${keyword}</span>${item.after}`;
+
+    // Subtle camera shake / tilt effect like real paper
+    const randomRotate = (Math.random() * 2 - 1).toFixed(2); // -1deg to +1deg
+    const randomScale = (1 + Math.random() * 0.05).toFixed(3); // 1.00 to 1.05
+    sheet.style.transform = `rotate(${randomRotate}deg) scale(${randomScale})`;
+
+    index = (index + 1) % snippets.length;
+  }
+
+  function startAnimation() {
+    updateFrame();
+    interval = setInterval(updateFrame, 140); // Speed: 140ms per frame (Fast match-cut)
+  }
+
+  function togglePlay() {
+    const btn = document.getElementById('playBtn');
+    if (isPlaying) {
+      clearInterval(interval);
+      btn.textContent = "Play";
+    } else {
+      startAnimation();
+      btn.textContent = "Pause";
+    }
+    isPlaying = !isPlaying;
+  }
+
+  function hideControls() {
+    document.querySelector('.controls').style.display = 'none';
+  }
+
+  // Start immediately
+  startAnimation();
+</script>
+
+</body>
+</html>

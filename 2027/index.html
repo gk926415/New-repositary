@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2027! 🎆</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .card {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px 20px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 215, 0, 0.2);
+            animation: floatCard 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatCard {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-8px); }
+        }
+
+        .sender-box {
+            font-size: 1.3rem;
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: capitalize;
+            letter-spacing: 1px;
+        }
+
+        .wishing-text {
+            font-size: 0.95rem;
+            color: #e0e0e0;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2.3rem;
+            background: linear-gradient(45deg, #ff0055, #ffcc00, #00ffcc, #ff0055);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 4s linear infinite;
+            margin-bottom: 5px;
+        }
+
+        .year {
+            font-size: 4rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 0 15px #ff6600, 0 0 30px #ff0055;
+            letter-spacing: 4px;
+            margin: 10px 0;
+        }
+
+        @keyframes shine {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        .shayari {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #f5f5f5;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 3px solid #ffd700;
+            border-right: 3px solid #ffd700;
+        }
+
+        .input-group {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid #ffd700;
+            background: rgba(255, 255, 255, 0.95);
+            color: #111;
+            font-size: 1rem;
+            font-weight: bold;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-preview {
+            background: linear-gradient(45deg, #ff9900, #ff5500);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 85, 0, 0.4);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            margin-top: 5px;
+        }
+
+        .tap-hint {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworks"></canvas>
+
+    <div class="card">
+        <div class="sender-box" id="senderName">आपके अपने दोस्त</div>
+        <div class="wishing-text">की तरफ से आपको और आपके परिवार को</div>
+        
+        <h1>Happy New Year</h1>
+        <div class="year">2027</div>
+
+        <div class="shayari">
+            "नया साल लाए सुख और समृद्धि अपार,<br>
+            खुशियों से भरा रहे आपका हर त्योहार।<br>
+            बीते साल की यादों को कहें अलविदा,<br>
+            मुबारक हो आपको नया साल 2027 का!" ✨🥂
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="nameInput" placeholder="यहाँ अपना नाम लिखें..." maxlength="25">
+            <button type="button" class="btn btn-preview" onclick="updateName()">✨ अपना नाम देखें</button>
+            <button type="button" class="btn btn-whatsapp" onclick="shareOnWhatsApp()">📲 WhatsApp पर भेजें</button>
+        </div>
+
+        <div class="tap-hint">स्क्रीन पर कहीं भी टच करें आतिशबाजी देखने के लिए 🎆</div>
+    </div>
+
+    <script>
+        // URL से भेजने वाले का नाम निकालना
+        const urlParams = new URLSearchParams(window.location.search);
+        const fromName = urlParams.get('from');
+        if (fromName && fromName.trim() !== "") {
+            document.getElementById('senderName').innerText = fromName;
+        }
+
+        // नाम अपडेट करने का फंक्शन
+        function updateName() {
+            const inputVal = document.getElementById('nameInput').value.trim();
+            if (inputVal === "") {
+                alert("कृपया पहले बॉक्स में अपना नाम लिखें!");
+                return;
+            }
+            document.getElementById('senderName').innerText = inputVal;
+            
+            // अगर वेबसाइट लाइव (http/https) है, तो URL भी अपडेट करें
+            if (window.location.protocol.startsWith('http')) {
+                const newUrl = window.location.origin + window.location.pathname + '?from=' + encodeURIComponent(inputVal);
+                window.history.pushState({path: newUrl}, '', newUrl);
+            }
+            
+            // नाम बदलते ही आतिशबाजी चलाएं
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    createFirework(Math.random() * canvas.width, Math.random() * (canvas.height / 2));
+                }, i * 200);
+            }
+        }
+
+        // WhatsApp पर शेयर करने का फंक्शन
+        function shareOnWhatsApp() {
+            const inputVal = document.getElementById('nameInput').value.trim();
+            const currentSender = document.getElementById('senderName').innerText;
+            const finalName = inputVal !== "" ? inputVal : currentSender;
+
+            if (inputVal !== "") {
+                document.getElementById('senderName').innerText = inputVal;
+            }
+
+            let shareUrl = "";
+            if (window.location.protocol.startsWith('http')) {
+                const baseUrl = window.location.origin + window.location.pathname;
+                shareUrl = `${baseUrl}?from=${encodeURIComponent(finalName)}`;
+            } else {
+                shareUrl = "(यहाँ अपनी लाइव वेबसाइट का लिंक डालें)";
+            }
+            
+            const message = `🎆 *${finalName}* ने आपके लिए *Happy New Year 2027* का खास सरप्राइज भेजा है! 🎁✨\n\nनीचे दिए गए लिंक पर क्लिक करके देखें 👇\n${shareUrl}`;
+            
+            const whatsappUrl = `https://whatsapp.com{encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // आतिशबाजी (Fireworks) का एनिमेशन कोड
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        let particles = [];
+
+        function createFirework(x, y) {
+            const colors = ['#ff0055', '#ffd700', '#00ffcc', '#ff6600', '#aa00ff', '#00ff00'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 45; i++) {
+                const angle = (Math.PI * 2 * i) / 45;
+                const speed = Math.random() * 4 + 1.5;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    color: color,
+                    size: Math.random() * 2.5 + 1
+                });
+            }
+        }
+
+        function animateFireworks() {
+            ctx.fillStyle = 'rgba(9, 10, 15, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.04;
+                p.alpha -= 0.015;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            requestAnimationFrame(animateFireworks);
+        }
+
+        // अपने आप आतिशबाजी
+        setInterval(() => {
+            createFirework(Math.random() * canvas.width, Math.random() * (canvas.height * 0.5));
+        }, 1500);
+
+        // स्क्रीन पर क्लिक करने पर आतिशबाजी
+        window.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+                createFirework(e.clientX, e.clientY);
+            }
+        });
+
+        animateFireworks();
+    </script>
+</body>
+</html>
