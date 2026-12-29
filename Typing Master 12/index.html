@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <title>Typing Master Pro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <h1>Typing Master</h1>
+      <div class="top-toggles">
+        <button type="button" id="testSoundBtn" class="toggle-btn">Test Sound</button>
+        <button type="button" id="soundToggleBtn" class="toggle-btn">Error Sound: ON</button>
+        <button type="button" id="themeToggleBtn" class="toggle-btn">Light Mode</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="userName" placeholder="Enter Candidate Name..." />
+
+      <select id="timeSelect" aria-label="Select Time">
+        <option value="60" selected>1 Minute</option>
+        <option value="120">2 Minutes</option>
+        <option value="180">3 Minutes</option>
+        <option value="240">4 Minutes</option>
+        <option value="300">5 Minutes</option>
+        <option value="360">6 Minutes</option>
+        <option value="420">7 Minutes</option>
+        <option value="480">8 Minutes</option>
+        <option value="540">9 Minutes</option>
+        <option value="600">10 Minutes</option>
+        <option value="free">Free Time</option>
+        <option value="custom">Custom Time</option>
+      </select>
+
+      <input type="number" id="customMinutes" class="hidden" min="1" max="180" value="1" placeholder="Mins" />
+
+      <select id="difficultySelect" aria-label="Select Level">
+        <option value="saved8" selected>My Paragraphs (1 - 8)</option>
+        <option value="easy">Easy Level</option>
+        <option value="medium">Medium Level</option>
+        <option value="hard">Hard Level</option>
+        <option value="custom">Custom Paragraph</option>
+      </select>
+
+      <select id="paragraphSelect" aria-label="Select Paragraph"></select>
+
+      <div class="control-pill">
+        <label for="fontSizeSlider">Font Size: <strong id="fontSizeVal">20px</strong></label>
+        <input type="range" id="fontSizeSlider" min="14" max="32" value="20" />
+      </div>
+
+      <label class="control-pill" style="cursor: pointer;">
+        <input type="checkbox" id="backspaceToggle" checked />
+        <span>Backspace: <strong id="backspaceStatus">ON</strong></span>
+      </label>
+
+      <div class="control-pill">
+        <select id="soundPresetSelect" aria-label="Error Sound Preset">
+          <option value="bonk">Sound: Classic Bonk</option>
+          <option value="beep">Sound: Sharp Beep</option>
+          <option value="thud">Sound: Deep Thud</option>
+          <option value="pop">Sound: Soft Pop</option>
+          <option value="custom" class="hidden">Sound: Custom MP3</option>
+        </select>
+        <label for="customAudioInput" class="file-label">Upload MP3</label>
+        <input type="file" id="customAudioInput" accept="audio/*" class="hidden" />
+        <span id="audioFileName" class="audio-name"></span>
+        <button type="button" id="resetAudioBtn" class="mini-btn danger hidden">Reset</button>
+      </div>
+    </div>
+
+    <div id="customParaArea" class="custom-para-area hidden">
+      <textarea id="customParaInput" placeholder="Paste or type your custom paragraph here..."></textarea>
+      <button type="button" id="applyCustomParaBtn" class="action-btn">Load Custom Paragraph</button>
+    </div>
+
+    <div class="stats">
+      <div>Time: <span id="time">01:00</span></div>
+      <div>Gross WPM: <span id="grossWpm">0</span></div>
+      <div>Net WPM: <span id="netWpm">0</span></div>
+      <div>Accuracy: <span id="accuracy">100</span>%</div>
+      <div>Wrong Words: <span id="errors">0</span></div>
+    </div>
+
+    <div id="typingBox" class="typing-box">
+      <div id="quote" class="quote"></div>
+      <div id="pauseBanner" class="pause-banner hidden">
+        Test Paused — "Resume Test" dabakar yahin se continue karein
+      </div>
+      <div class="input-area">
+        <span id="lockedPreview" class="locked-preview"></span>
+        <input
+          type="text"
+          id="input"
+          class="word-input"
+          placeholder="Start typing here..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="pauseBtn" class="action-btn warning" disabled>Pause Test</button>
+      <button type="button" id="finishBtn" class="action-btn danger" disabled>Finish Test</button>
+      <button type="button" id="restartBtn" class="action-btn">Restart Test</button>
+    </div>
+
+    <div id="resultCard" class="result-card hidden">
+      <h2>Typing Test Result Certificate</h2>
+      <p><strong>Candidate Name:</strong> <span id="resName">Guest Typist</span></p>
+      <p><strong>Level / Paragraph:</strong> <span id="resLevel">My Paragraphs</span></p>
+      <p><strong>Date:</strong> <span id="resDate"></span></p>
+
+      <div class="result-grid">
+        <div><span>Duration</span><strong id="resDuration">0s</strong></div>
+        <div><span>Gross Speed</span><strong id="resGross">0 WPM</strong></div>
+        <div><span>Net Speed</span><strong id="resNet">0 WPM</strong></div>
+        <div><span>Accuracy</span><strong id="resAcc">100%</strong></div>
+        <div><span>Wrong Words</span><strong id="resErr">0</strong></div>
+      </div>
+
+      <div class="wrong-words-box">
+        <h3>Wrong Words Review (Galat vs Sahi Word)</h3>
+        <div id="wrongWordsList" class="wrong-list"></div>
+      </div>
+
+      <div class="result-actions no-print">
+        <button type="button" id="printBtn" class="action-btn secondary">Print Result</button>
+        <button type="button" id="downloadBtn" class="action-btn">Download Result (.txt)</button>
+      </div>
+    </div>
+
+    <div class="history-section no-print">
+      <div class="history-header">
+        <h2>Local Typing History (Saved Paragraphs)</h2>
+        <button type="button" id="clearHistoryBtn" class="mini-btn danger">Clear History</button>
+      </div>
+      <div class="history-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Level</th>
+              <th>Paragraph Preview</th>
+              <th>Net WPM</th>
+              <th>Accuracy</th>
+              <th>Errors</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+      <p id="emptyHistoryMsg" class="empty-history">
+        Abhi tak koi test record save nahi hai. Test complete karte hi yahan save ho jayega.
+      </p>
+    </div>
+  </div>
+
+  <script src="paragraphs.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 // =========================================================================
 // 🔐 ADMIN SETTINGS: SIRF AAP YAHAN SE ID AUR PASSWORD CHANGE KAR SAKTE HAIN
 // =========================================================================
-const SECRET_ID = "admin2027";       // <-- Apna pasandida ID yahan likhein
-const SECRET_PASS = "happy2027";     // <-- Apna pasandida Password yahan likhein
+const SECRET_ID = "LearnCoding2027";      
+const SECRET_PASS = "New2027"; 
 // =========================================================================
 
 const loginForm = document.getElementById('login-form');
@@ -17,7 +17,7 @@ let bgMusicStopTimeout = null;
 let audioCtx = null;
 let isMusicPlaying = false;
 
-// URL se Sender ka naam check karein aur Login Countdown start karein
+
 window.addEventListener('DOMContentLoaded', () => {
     startNewYearCountdown();
 

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Master Pro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <div class="top-bar">
+      <h1>Typing Master</h1>
+      <div class="top-toggles no-print">
+        <button id="testSoundBtn" type="button" class="toggle-btn">Test Sound</button>
+        <button id="soundToggleBtn" type="button" class="toggle-btn">Error Sound: ON</button>
+        <button id="themeToggleBtn" type="button" class="toggle-btn">Light Mode</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input
+        type="text"
+        id="userName"
+        placeholder="Apna Naam Likhein (Result ke liye)"
+      />
+
+      <select id="timeSelect">
+        <option value="60">1 Minute</option>
+        <option value="120">2 Minutes</option>
+        <option value="180">3 Minutes</option>
+        <option value="240">4 Minutes</option>
+        <option value="300">5 Minutes</option>
+        <option value="360">6 Minutes</option>
+        <option value="420">7 Minutes</option>
+        <option value="480">8 Minutes</option>
+        <option value="540">9 Minutes</option>
+        <option value="600">10 Minutes</option>
+        <option value="free">Free Time</option>
+        <option value="custom">Custom Time</option>
+      </select>
+
+      <input
+        type="number"
+        id="customMinutes"
+        min="1"
+        max="180"
+        value="1"
+        placeholder="Min"
+        class="hidden"
+      />
+    </div>
+
+    <div class="controls">
+      <select id="difficultySelect">
+        <option value="easy">Easy Level</option>
+        <option value="medium" selected>Medium Level</option>
+        <option value="hard">Hard Level</option>
+        <option value="custom">Custom Paragraph</option>
+      </select>
+
+      <select id="paragraphSelect" title="Paragraph Choose Karein"></select>
+    </div>
+
+    <div class="controls">
+      <label class="control-pill">
+        <span>Font Size: <strong id="fontSizeVal">20px</strong></span>
+        <input type="range" id="fontSizeSlider" min="14" max="34" value="20" />
+      </label>
+
+      <label class="control-pill">
+        <input type="checkbox" id="backspaceToggle" checked />
+        <span>Backspace: <strong id="backspaceStatus">ON</strong></span>
+      </label>
+    </div>
+
+    <div id="customParaArea" class="custom-para-area hidden">
+      <textarea
+        id="customParaInput"
+        placeholder="Yahan apna custom paragraph paste ya type karein..."
+      ></textarea>
+      <button id="applyCustomParaBtn" type="button" class="action-btn secondary">
+        Load Custom Paragraph
+      </button>
+    </div>
+
+    <div class="stats">
+      <div>Time: <span id="time">01:00</span></div>
+      <div>Gross WPM: <span id="grossWpm">0</span></div>
+      <div>Net WPM: <span id="netWpm">0</span></div>
+      <div>Accuracy: <span id="accuracy">100</span>%</div>
+      <div>Wrong Words: <span id="errors">0</span></div>
+    </div>
+
+    <div id="typingBox" class="typing-box">
+      <div id="quote" class="quote"></div>
+      <div id="pauseBanner" class="pause-banner hidden">
+        Test Paused — "Resume Test" dabakar yahin se continue karein
+      </div>
+      <div class="input-area">
+        <span id="lockedPreview" class="locked-preview" title="Locked words"></span>
+        <input
+          type="text"
+          id="input"
+          class="word-input"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Word type karein aur Space dabayein..."
+        />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="pauseBtn" type="button" class="action-btn warning" disabled>Pause Test</button>
+      <button id="finishBtn" type="button" class="action-btn secondary" disabled>Finish Test</button>
+      <button id="restartBtn" type="button" class="action-btn">Restart Test</button>
+    </div>
+
+    <section id="resultCard" class="result-card hidden">
+      <h2>Typing Test Result Certificate</h2>
+      <p><strong>Candidate Name:</strong> <span id="resName">Guest Typist</span></p>
+      <p><strong>Level / Paragraph:</strong> <span id="resLevel">Medium</span></p>
+      <p><strong>Date:</strong> <span id="resDate"></span></p>
+      <div class="result-grid">
+        <div><span>Duration</span><strong id="resDuration">0s</strong></div>
+        <div><span>Gross Speed</span><strong id="resGross">0 WPM</strong></div>
+        <div><span>Net Speed</span><strong id="resNet">0 WPM</strong></div>
+        <div><span>Accuracy</span><strong id="resAcc">100%</strong></div>
+        <div><span>Wrong Words</span><strong id="resErr">0</strong></div>
+      </div>
+
+      <div class="wrong-words-box">
+        <h3>Wrong Words Review (Galat vs Sahi Word)</h3>
+        <div id="wrongWordsList" class="wrong-list"></div>
+      </div>
+
+      <div class="result-actions no-print">
+        <button id="printBtn" type="button" class="action-btn">Print Result</button>
+        <button id="downloadBtn" type="button" class="action-btn secondary">
+          Download Result (.txt)
+        </button>
+      </div>
+    </section>
+
+    <section class="history-section no-print">
+      <div class="history-header">
+        <h2>Local Typing History (Saved Paragraphs)</h2>
+        <button id="clearHistoryBtn" type="button" class="action-btn danger">Clear History</button>
+      </div>
+      <div class="history-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Level</th>
+              <th>Paragraph Preview</th>
+              <th>Net WPM</th>
+              <th>Accuracy</th>
+              <th>Errors</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+        <p id="emptyHistoryMsg" class="empty-history">
+          Abhi tak koi test record save nahi hai. Test complete karte hi yahan save ho jayega.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

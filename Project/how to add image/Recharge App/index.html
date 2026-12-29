@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickPay - Mobile Recharge UI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #eef2f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Mobile App Frame */
+    .app-container {
+      width: 100%;
+      max-width: 400px;
+      height: 100vh;
+      max-height: 820px;
+      background: #f8fafc;
+      border-radius: 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      overflow-y: auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header & Wallet */
+    .header {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      padding: 25px 20px 35px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .header-top h2 {
+      font-size: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .wallet-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      backdrop-filter: blur(5px);
+    }
+
+    .header p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    /* Main Card */
+    .card {
+      background: white;
+      margin: -20px 16px 16px;
+      padding: 18px;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .phone-input-box {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+      transition: 0.3s;
+    }
+
+    .phone-input-box:focus-within {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .phone-input-box span {
+      font-weight: 700;
+      color: #334155;
+      margin-right: 10px;
+      border-right: 1px solid #cbd5e1;
+      padding-right: 10px;
+    }
+
+    .phone-input-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 16px;
+      font-weight: 600;
+      color: #0f172a;
+      letter-spacing: 1px;
+    }
+
+    /* Operator Selection */
+    .operators {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .op-btn {
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 5px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .op-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #2563eb;
+    }
+
+    /* Plans Section */
+    .plans-section {
+      padding: 0 16px 20px;
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .plan-card {
+      background: white;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.2s;
+    }
+
+    .plan-card:hover {
+      border-color: #2563eb;
+      transform: translateY(-2px);
+    }
+
+    .plan-price {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .plan-details {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .plan-tag {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .select-btn {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .select-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Payment Modal */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 10;
+    }
+
+    .modal-box {
+      background: white;
+      width: 100%;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 24px 20px;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .close-modal {
+      background: #f1f5f9;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+
+    .pay-now-btn {
+      width: 100%;
+      background: #16a34a;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 18px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      display: none;
+      z-index: 20;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="toast" id="toastMsg"></div>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-top">
+        <h2>⚡ QuickPay</h2>
+        <div class="wallet-badge">Wallet: ₹<span id="walletBalance">1500</span></div>
+      </div>
+      <p>Instant Prepaid Mobile Recharge</p>
+    </div>
+
+    <!-- Number & Operator Card -->
+    <div class="card">
+      <div class="input-group">
+        <label>ENTER MOBILE NUMBER</label>
+        <div class="phone-input-box">
+          <span>+91</span>
+          <input type="tel" id="mobileNumber" maxlength="10" placeholder="9876543210" />
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-bottom: 0;">
+        <label>SELECT OPERATOR</label>
+        <div class="operators" id="operatorList">
+          <div class="op-btn active" onclick="selectOperator(this, 'Jio')">Jio</div>
+          <div class="op-btn" onclick="selectOperator(this, 'Airtel')">Airtel</div>
+          <div class="op-btn" onclick="selectOperator(this, 'Vi')">Vi</div>
+          <div class="op-btn" onclick="selectOperator(this, 'BSNL')">BSNL</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recharge Plans -->
+    <div class="plans-section">
+      <div class="section-title">
+        <span>Popular Plans (<span id="selectedOpText">Jio</span>)</span>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <span class="plan-tag">BESTSELLER</span>
+          <div class="plan-price">₹299</div>
+          <div class="plan-details">1.5 GB/Day • 28 Days • Unlimited Calls</div>
+        </div>
+        <button class="select-btn" onclick="openCheckout(299, '1.5 GB/Day • 28 Days')">Select</button>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <span class="plan-tag">5G UNLIMITED</span>
+          <div class="plan-price">₹349</div>
+          <div class="plan-details">2 GB/Day • 28 Days • Unlimited 5G</div>
+        </div>
+        <button class="select-btn" onclick="openCheckout(349, '2 GB/Day • 28 Days')">Select</button>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <span class="plan-tag">LONG VALIDITY</span>
+          <div class="plan-price">₹719</div>
+          <div class="plan-details">1.5 GB/Day • 84 Days • Unlimited Calls</div>
+        </div>
+        <button class="select-btn" onclick="openCheckout(719, '1.5 GB/Day • 84 Days')">Select</button>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <span class="plan-tag">DATA PACK</span>
+          <div class="plan-price">₹19</div>
+          <div class="plan-details">1 GB Data • Existing Plan Validity</div>
+        </div>
+        <button class="select-btn" onclick="openCheckout(19, '1 GB Data Pack')">Select</button>
+      </div>
+    </div>
+
+    <!-- Payment Checkout Bottom Sheet -->
+    <div class="modal-overlay" id="checkoutModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Confirm Recharge</h3>
+          <button class="close-modal" onclick="closeCheckout()">✕</button>
+        </div>
+        <div class="summary-row">
+          <span>Mobile Number</span>
+          <strong id="summaryNumber">+91 9876543210</strong>
+        </div>
+        <div class="summary-row">
+          <span>Operator</span>
+          <strong id="summaryOperator">Jio</strong>
+        </div>
+        <div class="summary-row">
+          <span>Plan Details</span>
+          <strong id="summaryPlan">1.5 GB/Day</strong>
+        </div>
+        <div class="summary-row" style="border:none; font-size: 16px;">
+          <span>Total Amount</span>
+          <strong style="color:#2563eb;" id="summaryAmount">₹299</strong>
+        </div>
+        <button class="pay-now-btn" onclick="processPayment()">Pay & Recharge Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentOperator = 'Jio';
+    let currentPlanPrice = 0;
+    let wallet = 1500;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg');
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    function selectOperator(element, opName) {
+      document.querySelectorAll('.op-btn').forEach(btn => btn.classList.remove('active'));
+      element.classList.add('active');
+      currentOperator = opName;
+      document.getElementById('selectedOpText').innerText = opName;
+    }
+
+    function openCheckout(price, details) {
+      const num = document.getElementById('mobileNumber').value.trim();
+      if (num.length !== 10 || isNaN(num)) {
+        showToast('⚠️ Please enter a valid 10-digit number');
+        return;
+      }
+      currentPlanPrice = price;
+      document.getElementById('summaryNumber').innerText = '+91 ' + num;
+      document.getElementById('summaryOperator').innerText = currentOperator;
+      document.getElementById('summaryPlan').innerText = details;
+      document.getElementById('summaryAmount').innerText = '₹' + price;
+      document.getElementById('checkoutModal').style.display = 'flex';
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkoutModal').style.display = 'none';
+    }
+
+    function processPayment() {
+      if (wallet < currentPlanPrice) {
+        showToast('❌ Insufficient Wallet Balance!');
+        closeCheckout();
+        return;
+      }
+      wallet -= currentPlanPrice;
+      document.getElementById('walletBalance').innerText = wallet;
+      closeCheckout();
+      showToast('✅ Recharge of ₹' + currentPlanPrice + ' Successful!');
+    }
+  </script>
+
+</body>
+</html>
