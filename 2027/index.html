@@ -221,7 +221,7 @@
             }
         }
 
-        // WhatsApp पर शेयर करने का 100% पक्का तरीका
+        // WhatsApp पर शेयर करने का 100% सही तरीका
         function shareOnWhatsApp() {
             const inputVal = document.getElementById('nameInput').value.trim();
             const currentSender = document.getElementById('senderName').innerText;
@@ -236,11 +236,11 @@
             
             const message = "🎆 *" + finalName + "* ने आपके लिए *Happy New Year 2027* का खास सरप्राइज भेजा है! 🎁✨\n\nनीचे दिए गए लिंक पर क्लिक करके देखें 👇\n" + shareUrl;
             
-            // लिंक को दो हिस्सों में जोड़ा है ताकि पूरा whatsapp.com बने
-            const waBase = "https://" + "whatsapp.com";
-            const finalWaUrl = waBase + encodeURIComponent(message);
+            // सही WhatsApp शेयरिंग लिंक (wa.me/?text= के साथ)
+            const domain = "https://" + "wa.me/";
+            const query = "?text=" + encodeURIComponent(message);
             
-            window.location.href = finalWaUrl;
+            window.location.href = domain + query;
         }
 
         // आतिशबाजी (Fireworks) का एनिमेशन कोड
