@@ -56,8 +56,10 @@ function shareOnWhatsApp() {
     const baseUrl = window.location.origin + window.location.pathname;
     const shareUrl = `${baseUrl}?from=${encodeURIComponent(nameInput)}`;
     const message = `✨ *${nameInput}* ने आपको *नववर्ष 2027 (Happy New Year 2027)* की खास शुभकामना भेजी है! 🎆🥂\n\nदेखने के लिए नीचे दिए गए लिंक पर क्लिक करें 👇\n${shareUrl}`;
-    const whatsappUrl = `https://whatsapp.com{encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
+    const domain = "https://" + "wa.me/";
+    const query = "?text=" + encodeURIComponent(message);
+    window.location.href = domain + query;
+    
 }
 
 // Show/Hide Password
