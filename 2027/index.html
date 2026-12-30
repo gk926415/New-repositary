@@ -209,13 +209,11 @@
             }
             document.getElementById('senderName').innerText = inputVal;
             
-            // अगर वेबसाइट लाइव (http/https) है, तो URL भी अपडेट करें
             if (window.location.protocol.startsWith('http')) {
                 const newUrl = window.location.origin + window.location.pathname + '?from=' + encodeURIComponent(inputVal);
                 window.history.pushState({path: newUrl}, '', newUrl);
             }
             
-            // नाम बदलते ही आतिशबाजी चलाएं
             for (let i = 0; i < 6; i++) {
                 setTimeout(() => {
                     createFirework(Math.random() * canvas.width, Math.random() * (canvas.height / 2));
@@ -223,7 +221,7 @@
             }
         }
 
-        // WhatsApp पर शेयर करने का फंक्शन
+        // WhatsApp पर शेयर करने का सही फंक्शन
         function shareOnWhatsApp() {
             const inputVal = document.getElementById('nameInput').value.trim();
             const currentSender = document.getElementById('senderName').innerText;
@@ -233,18 +231,15 @@
                 document.getElementById('senderName').innerText = inputVal;
             }
 
-            let shareUrl = "";
-            if (window.location.protocol.startsWith('http')) {
-                const baseUrl = window.location.origin + window.location.pathname;
-                shareUrl = `${baseUrl}?from=${encodeURIComponent(finalName)}`;
-            } else {
-                shareUrl = "(यहाँ अपनी लाइव वेबसाइट का लिंक डालें)";
-            }
+            const baseUrl = window.location.origin + window.location.pathname;
+            const shareUrl = baseUrl + "?from=" + encodeURIComponent(finalName);
             
             const message = `🎆 *${finalName}* ने आपके लिए *Happy New Year 2027* का खास सरप्राइज भेजा है! 🎁✨\n\nनीचे दिए गए लिंक पर क्लिक करके देखें 👇\n${shareUrl}`;
             
-            const whatsappUrl = `https://whatsapp.com{encodeURIComponent(message)}`;
-            window.open(whatsappUrl, '_blank');
+            // सही WhatsApp शेयरिंग URL (whatsapp.com के साथ)
+            const whatsappUrl = "https://whatsapp.com" + encodeURIComponent(message);
+            
+            window.location.href = whatsappUrl;
         }
 
         // आतिशबाजी (Fireworks) का एनिमेशन कोड
@@ -304,12 +299,10 @@
             requestAnimationFrame(animateFireworks);
         }
 
-        // अपने आप आतिशबाजी
         setInterval(() => {
             createFirework(Math.random() * canvas.width, Math.random() * (canvas.height * 0.5));
         }, 1500);
 
-        // स्क्रीन पर क्लिक करने पर आतिशबाजी
         window.addEventListener('click', (e) => {
             if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
                 createFirework(e.clientX, e.clientY);
